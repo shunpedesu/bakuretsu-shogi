@@ -24,6 +24,10 @@ workflows:
           npx cap add ios
           sh ./patch-ios.sh
           npx cap sync ios
+      - name: CocoaPodsのiOS最低対応版を設定
+        script: |
+          PODS_PROJECT="ios-wrapper/ios/App/Pods/Pods.xcodeproj/project.pbxproj"
+          sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' "$PODS_PROJECT"
       - name: アプリアイコン設定（1024px 1枚）
         script: cp icons/app-icon-1024.png ios-wrapper/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
       - name: 署名プロファイルの適用
