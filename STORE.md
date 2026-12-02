@@ -56,7 +56,7 @@ App Store Connect のアプリレコードは 2026-12-02 に作成済み。App R
 |---|---|---|
 | プライバシーポリシー | https://shunpedesu.github.io/privacy.html | 対象アプリ一覧に「爆裂将棋」を追記する必要あり |
 | サポートURL | （要決定）個人サイトの作品ページ、またはプライバシーポリシーの問い合わせ欄 | 未 |
-| ソースコード（GPL） | （要作成）GitHub の公開リポジトリ | 未 |
+| ソースコード（GPL） | https://github.com/shunpedesu/bakuretsu-shogi | 公開済み（キャラクター草案・原画などは除外。素材は `ASSETS_LICENSE.md` 参照） |
 | TestFlight 外部テストURL | App Store Connect で外部テストを有効化後に発行 | 未発行。ビルド未アップロード（手順は `ios-wrapper/TESTFLIGHT.md`） |
 
 ## App のプライバシー（App Store Connect の質問）

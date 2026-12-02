@@ -5,12 +5,15 @@
 ## 現在の状態
 
 - Capacitor の Bundle ID：`jp.yorimichi.bakuretsushogi`
+- GitHubソース：<https://github.com/shunpedesu/bakuretsu-shogi>（公開済み、main）
+- Codemagicアプリ：登録済み（`https://codemagic.io/app/6b0ff6a2ce7104085ac253db`）
 - Codemagic workflow：`ios-testflight`（`codemagic.yaml`）
 - 配信方式：アプリ内から `https://bakuretsu-shogi.vercel.app/` を開く。アプリ本体のWeb版が更新されると、TestFlightアプリにも同じ内容が表示される。
 - Apple Developer の App ID：登録済み（`jp.yorimichi.bakuretsushogi`）
+- App Store 配布プロファイル：作成してCodemagicへ登録済み（`bakuretsu-shogi-appstore`、既存のDistribution証明書と一致）
 - App Store Connect のアプリレコード：作成済み（アプリID `6841912013`、日本語、SKU `bakuretsu-shogi-ios`）
 - Codemagic の `codemagic` App Store Connect API キー連携：未確認
-- Codemagic へのソース連携：未設定。この作業フォルダに Git リポジトリ/remote がなく、Codemagic から取得できない
+- 初回ビルド：署名プロファイル未登録で失敗。署名ファイル登録後の再ビルドを実行中
 - TestFlight 招待リンク：未発行。最初のビルド処理後に App Store Connect で外部テストを有効化すると発行される。
 
 ## TestFlight の招待URLを発行する手順
