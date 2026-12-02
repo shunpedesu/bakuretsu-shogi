@@ -1,0 +1,40 @@
+# iOS ビルド（Mac不要）：Codemagic で ios-wrapper をビルドし TestFlight へ。
+# 事前に Codemagic 側で App Store Connect の API キー連携（名前: codemagic）を登録しておくこと。
+# 提出（審査に出す）は、しゅんぺさんの指示があってから。
+workflows:
+  ios-testflight:
+    name: 爆裂将棋 iOS (TestFlight)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      xcode: latest
+      node: 20
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: jp.yorimichi.bakuretsushogi
+    scripts:
+      - name: 依存関係のインストール
+        script: cd ios-wrapper && npm install
+      - name: iOS プロジェクト生成と Info.plist パッチ
+        script: |
+          cd ios-wrapper
+          npx cap add ios
+          sh ./patch-ios.sh
+          npx cap sync ios
+      - name: アプリアイコン設定（1024px 1枚）
+        script: cp icons/app-icon-1024.png ios-wrapper/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+      - name: 署名プロファイルの適用
+        script: cd ios-wrapper/ios/App && xcode-project use-profiles
+      - name: ビルド番号の更新
+        script: cd ios-wrapper/ios/App && agvtool new-version -all $BUILD_NUMBER
+      - name: IPA のビルド
+        script: cd ios-wrapper/ios/App && xcode-project build-ipa --workspace "App.xcworkspace" --scheme "App"
+    artifacts:
+      - ios-wrapper/ios/App/build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

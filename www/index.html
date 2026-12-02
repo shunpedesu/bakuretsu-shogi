@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#fffcf5">
+<meta name="description" content="爆裂将棋（ばくしょう）— 毎日10分、駒の精と師匠カヤじいと一緒に初段へ。好手ほど決め技が炸裂する将棋アプリ。">
+<meta property="og:title" content="爆裂将棋 — 毎日10分で初段へ">
+<meta property="og:description" content="好手ほど決め技が炸裂する。駒の精と師匠カヤじいと一緒に、毎日10分で初段をめざす将棋アプリ。">
+<title>爆裂将棋</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!-- タイトル画面（起動時に一度だけ） -->
+<div id="title" role="dialog" aria-label="爆裂将棋 タイトル">
+  <div class="tt-rays" aria-hidden="true"></div>
+  <div class="tt-in">
+    <img class="tt-logo" src="img/logo.webp" alt="爆裂将棋" width="1100" height="427">
+    <p class="tt-sub"><b>ばくしょう</b>毎日10分、駒の精と初段へ。</p>
+    <div class="tt-crew" id="ttCrew" aria-hidden="true"></div>
+    <button class="tt-start" id="ttStart">タップしてはじめる</button>
+  </div>
+  <p class="tt-foot">© 寄り道クリエイティブ<span id="ttVer"></span></p>
+</div>
+<div id="app">
+  <header id="top">
+    <button class="rankchip" id="rankChip" data-route="road" aria-label="いまの級位"><span id="rankName">15級</span><i id="rankBar"><b></b></i></button>
+    <div class="ttl" id="viewTitle"></div>
+    <button class="streak" id="streakChip" data-route="home" aria-label="連続日数"><span class="fire">炎</span><b id="streakN">0</b></button>
+    <button class="gear" data-route="settings" aria-label="設定">設</button>
+  </header>
+
+  <main>
+    <!-- ホーム -->
+    <section class="view" id="vHome">
+      <div class="hero">
+        <div class="kaya" id="kayaHome"></div>
+        <div class="bubble" id="kayaSay">よう来た。今日も一手ずつじゃ。</div>
+      </div>
+      <div class="today">
+        <div class="today-h"><b>今日の稽古</b><span id="todayMeta">約10分</span></div>
+        <ol class="steps" id="todaySteps"></ol>
+        <button class="cta" id="todayGo">稽古をはじめる</button>
+      </div>
+      <div class="week" id="week"></div>
+      <button class="goalcard" id="goalCard"></button>
+      <div class="grid3">
+        <button class="tile" data-route="road"><b>初段への道</b><span id="roadMeta">本コース</span></button>
+        <button class="tile dark" data-route="tsume"><b>爆裂道場</b><span>自由練習</span></button>
+        <button class="tile" data-route="match"><b>AI対局</b><span>一局指す</span></button>
+      </div>
+      <button class="roadlink" data-route="zukan"><span>駒の精図鑑</span><b id="zukanMeta"></b></button>
+      <div class="daily-quota" id="dailyQuota"></div>
+    </section>
+
+    <!-- 初段への道 -->
+    <section class="view" id="vRoad"><p class="lead road-lead"><b>本コース。</b>関所を順番にこえると級が上がる。迷ったらここを進めばよい。</p><div id="roadList"></div></section>
+
+    <!-- レッスン（駒の動き・○×・詰将棋ドリル） -->
+    <section class="view" id="vLesson">
+      <div class="lhead"><button class="x" id="lessonQuit" aria-label="やめる">×</button><div class="prog"><i id="lessonProg"></i></div><span class="combo" id="lessonCombo"></span></div>
+      <div class="prompt" id="lessonPrompt"></div>
+      <div id="lessonBoard"></div>
+      <div class="ox" id="oxBtns"><button class="o" id="oxO">○ 打てる</button><button class="xx" id="oxX">× 打てない</button></div>
+      <div class="lactions"><button class="ghostbtn" id="lessonHint">ヒント</button><button class="cta" id="lessonCheck">これで決定</button></div>
+    </section>
+
+    <!-- 対局の準備 -->
+    <section class="view" id="vMatchSetup">
+      <p class="lead"><b>AIと一局。</b>一手ごとにエンジンが評価し、好手ほど決め技が派手に決まる。</p>
+      <div class="sec-h">相手の強さ</div>
+      <div class="levels" id="levelList"></div>
+      <div class="sec-h">手番</div>
+      <div class="seg" id="sideSeg"><button data-v="r" class="on">振り駒</button><button data-v="0">先手</button><button data-v="1">後手</button></div>
+      <button class="cta" id="matchStart">対局開始</button>
+      <p class="note" id="engNote"></p>
+    </section>
+
+    <!-- 対局 -->
+    <section class="view" id="vMatch">
+      <div class="pbar opp"><div class="av" id="oppAv"></div><div class="nm"><b id="oppName">AI</b><div class="meter" title="形勢"><i id="evalBar"></i></div><span id="oppState"></span></div><div class="hslot" id="oppHand"></div></div>
+      <div id="matchBoard"></div>
+      <div class="pbar me"><div class="hslot" id="meHand"></div><span class="sr" id="meState" aria-live="polite"></span><div class="mtools"><button id="bHint">ヒント<i id="hintN">3</i></button><button id="bUndo">待った</button><button id="bResign">投了</button></div></div>
+      <div class="kifu" id="kifuLine"></div>
+    </section>
+
+    <!-- 振り返り -->
+    <section class="view" id="vReview">
+      <div class="rv-sum" id="rvSum"></div>
+      <svg class="graph" id="rvGraph" viewBox="0 0 320 110" preserveAspectRatio="none"></svg>
+      <div id="rvBoard"></div>
+      <div class="rv-nav"><button id="rvPrev">◀</button><div id="rvInfo"></div><button id="rvNext">▶</button></div>
+      <div class="rv-list" id="rvList"></div>
+    </section>
+
+    <!-- 爆裂詰将棋 -->
+    <section class="view" id="vTsume">
+      <div class="logo">爆裂<b>道場</b></div>
+      <p class="lead"><b>自由練習の場。</b>好きなものを、好きなだけ。<br>級は「初段への道」で上がる。ここでは筋をきたえるのじゃ。</p>
+      <div class="daily-quota dojo" id="dojoQuota"></div>
+      <div class="sec-h">詰将棋</div>
+      <div class="menu">
+        <button class="btn red" data-tsume="ta"><span class="rec" id="recTa"></span><div class="t">タイムアタック60秒</div><div class="d">1手詰を何問解けるか。連続正解で爆裂コンボ</div></button>
+        <button class="btn" data-tsume="fams"><span class="rec" id="recFam"></span><div class="t">筋トレ連発 ›</div><div class="d">頭金・腹金…同じ形を10問連続。形が体に染みこむまで</div></button>
+        <button class="btn" data-tsume="san"><span class="rec" id="recSan"></span><div class="t">3手詰チャレンジ</div><div class="d">王手→応手→詰み。10問勝負</div></button>
+        <button class="btn" data-tsume="go5"><span class="rec" id="recGo5"></span><div class="t">5手詰チャレンジ</div><div class="d">王手を3回。6問勝負</div></button>
+      </div>
+      <div class="sec-h">実戦の一手</div>
+      <div class="menu">
+        <button class="btn" data-tsume="nx"><span class="rec" id="recNx"></span><div class="t">次の一手</div><div class="d">両取り・王手飛車・寄せ。実戦の決め手を10問</div></button>
+      </div>
+      <div class="sec-h">囲い・戦法</div>
+      <div class="menu" id="lineMenu"></div>
+      <div class="sec-h">ふりかえり</div>
+      <div class="menu">
+        <button class="btn" data-tsume="rev"><span class="rec" id="recRev"></span><div class="t">復習</div><div class="d">間違えた問題だけをもう一度</div></button>
+        <button class="btn" data-route="zukan"><span class="rec" id="recZukan"></span><div class="t">駒の精図鑑 ›</div><div class="d">出会った駒の精たち。成らせると覚醒した姿に会える</div></button>
+      </div>
+    </section>
+
+    <!-- 筋トレ連発（筋をえらぶ） -->
+    <section class="view" id="vFams">
+      <button class="back" data-route="tsume">‹ 爆裂道場</button>
+      <div class="logo sm">筋トレ<b>連発</b></div>
+      <p class="lead">同じ形の1手詰を10問連続。10問クリアで★。</p>
+      <div class="fams" id="famList"></div>
+    </section>
+
+    <!-- 駒の精図鑑 -->
+    <section class="view" id="vZukan">
+      <div class="logo sm">駒の精<b>図鑑</b></div>
+      <p class="lead" id="zukanLead"></p>
+      <div class="zukan" id="zukanList"></div>
+    </section>
+
+    <!-- 詰将棋プレイ -->
+    <section class="view" id="vTsumePlay">
+      <div class="lhead"><button class="x" id="tsQuit" aria-label="やめる">×</button><div class="hud" id="tsHud"></div><div class="time" id="tsTime"></div></div>
+      <div class="tip" id="tsTip"></div>
+      <div id="tsBoard"></div>
+      <div class="lactions"><button class="ghostbtn" id="tsHint">ヒント</button><button class="ghostbtn" id="tsSkip">答えを見る</button></div>
+    </section>
+
+    <!-- 設定 -->
+    <section class="view" id="vSettings">
+      <div class="sec-h">テーマ</div>
+      <div class="themes"><button class="theme sumi" data-theme="sumi">墨<small>紙と墨。落ち着いて指す</small></button><button class="theme honoo" data-theme="fire">炎<small>燃える爆裂モード</small></button></div>
+      <div class="sets">
+        <label class="set"><span>効果音</span><input type="checkbox" id="setSound"></label>
+        <label class="set"><span>悪手・疑問手を知らせる<small>オフでも振り返りでは見られます</small></span><input type="checkbox" id="setJudge"></label>
+        <label class="set"><span>ふりがな<small>将棋のことばや むずかしい漢字に読みをつける</small></span><input type="checkbox" id="setFuri"></label>
+        <label class="set"><span>プレイ中のBGM<small>和楽器の曲。選ぶと少し試し聴きできる</small></span><select id="setBgm"><option value="cool">かっこいい（三味線と太鼓）</option><option value="calm">のんびり（雅楽と琴）</option><option value="hype">ドーパミン（祭り太鼓）</option><option value="off">なし</option></select></label>
+        <label class="set"><span>演出をひかえめにする</span><input type="checkbox" id="setCalm"></label>
+        <label class="set"><span>毎日の稽古のお知らせ<small id="notifyNote">決まった時間にカヤじいが声をかける</small></span><input type="checkbox" id="setNotify"></label>
+        <label class="set" id="ntimeRow"><span>お知らせの時間</span><select id="setNtime"><option>07:00</option><option>12:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label>
+        <button class="set setbtn" id="setPlace"><span>実力判定テスト<small>強くなったら受け直して、先の級へ進める</small></span><b>›</b></button>
+      </div>
+      <div class="sec-h">プラン</div>
+      <div class="sets"><div class="set" id="premStatus"></div></div>
+      <div class="about">
+        <p id="aboutEng"></p>
+        <p>爆裂将棋（ばくしょう）／発行元：寄り道クリエイティブ<br><a href="https://shunpedesu.github.io/privacy.html">プライバシーポリシー</a></p>
+        <p>将棋エンジン：Fairy-Stockfish（GPLv3）。このアプリのプログラムはオープンソースで公開します。キャラクター・音・問題データは寄り道クリエイティブの著作物です。</p>
+        <p class="ver" id="verLine"></p>
+      </div>
+    </section>
+  </main>
+
+  <nav id="tabs">
+    <button data-route="home"><i>家</i>ホーム</button>
+    <button data-route="road"><i>道</i>初段への道</button>
+    <button data-route="tsume"><i>爆</i>道場</button>
+    <button data-route="match"><i>対</i>対局</button>
+  </nav>
+</div>
+
+<!-- 下から出る答え合わせ -->
+<div class="sheet" id="sheet"><div class="sh-in"><div class="sh-t" id="shT"></div><div class="sh-d" id="shD"></div><button class="cta" id="shGo">つぎへ</button></div></div>
+<!-- 汎用モーダル -->
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+<div class="promo" id="promo"><div class="pbox"><div class="pq">成りますか？</div><div class="pbtns"><button class="r" id="pYes"></button><button id="pNo"></button></div></div></div>
+<div class="flash" id="flash"></div>
+
+<script src="js/shogi.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/board.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/kaya.js"></script>
+<script src="js/release.js"></script>
+<script src="js/notify.js"></script>
+<script src="js/bgm.js"></script>
+<script src="js/furi.js"></script>
+<script src="js/app.js"></script>
+<script src="js/title.js"></script>
+</body>
+</html>

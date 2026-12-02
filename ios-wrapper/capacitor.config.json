@@ -1,0 +1,15 @@
+{
+  "appId": "jp.yorimichi.bakuretsushogi",
+  "appName": "爆裂将棋",
+  "webDir": "www",
+  "server": {
+    "url": "https://bakuretsu-shogi.vercel.app/",
+    "allowNavigation": ["bakuretsu-shogi.vercel.app"],
+    "cleartext": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false,
+    "backgroundColor": "#fffcf5"
+  }
+}

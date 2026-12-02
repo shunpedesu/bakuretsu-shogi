@@ -1,0 +1,15 @@
+思考エンジンについて / About the engine
+
+このフォルダの stockfish.js / stockfish.wasm / stockfish.worker.js は
+Fairy-Stockfish の WebAssembly 版（npm: fairy-stockfish-nnue.wasm 1.1.12）を
+改変せずにそのまま収録したものです。
+
+ライセンス : GNU General Public License v3.0（全文は同じフォルダの Copying.txt）
+著作者     : Fabian Fichter ほか（同じフォルダの AUTHORS）
+ソース     : このフォルダの src/ に、対応するソースコード一式を同梱しています
+             （fairy-stockfish-nnue.wasm-1.1.12-source.tar.gz・詳細は src/README.md）
+             上流 https://github.com/fairy-stockfish/fairy-stockfish.wasm
+                  https://github.com/fairy-stockfish/Fairy-Stockfish
+
+ゲーム本体（index.html）とは、ブラウザの別スレッドで文字の命令（UCI）だけで
+やり取りしており、ゲームのコード・イラスト・音楽はこのエンジンとは別の著作物です。
