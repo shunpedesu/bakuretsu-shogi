@@ -73,7 +73,11 @@
     w.appendChild(face);
     const t = document.createElement('div'); t.className = 'cutin-t'; t.innerHTML = '<small>' + c.name + '</small>' + (word || c.waza + '！'); w.appendChild(t);
     document.body.appendChild(w);
-    w.animate([{ transform: 'translateX(' + (opt.enemy ? '' : '-') + '110%) skewX(-8deg)' }, { transform: 'translateX(0) skewX(-8deg)', offset: .18 }, { transform: 'translateX(0) skewX(-8deg)', offset: .8 }, { transform: 'translateX(' + (opt.enemy ? '-' : '') + '110%) skewX(-8deg)' }], { duration: opt.dur || 1000, easing: 'cubic-bezier(.2,.9,.3,1)' }).onfinish = () => { w.remove(); busy = false; };
+    /* 一瞬で消えないよう、入ってから約1秒は止まって見せる（全体1.3〜1.7秒）。
+       緩急は区間ごとにかける（全体にかけると止まる区間が縮んで一瞬で消えてしまう） */
+    const dur = Math.min(1700, Math.max(1300, (opt.dur || 1000) * 1.4)), X = v => ({ transform: 'translateX(' + v + ') skewX(-8deg)' });
+    const from = (opt.enemy ? '' : '-') + '110%', to = (opt.enemy ? '-' : '') + '110%';
+    w.animate([Object.assign(X(from), { easing: 'cubic-bezier(.2,.9,.3,1)' }), Object.assign(X('0'), { offset: .16 }), Object.assign(X('0'), { offset: .84, easing: 'cubic-bezier(.6,0,.9,.4)' }), X(to)], { duration: dur }).onfinish = () => { w.remove(); busy = false; };
   }
   window.Chars = { C, art, cutin, has: k => !!img[k] };
 })();

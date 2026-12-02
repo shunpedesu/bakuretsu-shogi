@@ -14,10 +14,12 @@
 
   /* ---------- 保存（正本：localStorage の shogi-path-v1） ---------- */
   const KEY = 'shogi-path-v1';
-  const DEF = () => ({ v: 1, rank: 0, road: {}, streak: { n: 0, last: '', guard: 0 }, days: [], onb: '', today: { date: '', plan: [], done: [] }, xp: 0, games: [], tsume: { ta: 0, fam: {}, san: 0, miss: [] }, settings: { sound: true, judge: false, calm: false, theme: 'sumi', notify: false, ntime: '20:00', bgm: 'cool', furi: false }, loss: {}, daily: { date: '', road: 0, drill: 0, match: 0 }, premium: false });
+  const DEF = () => ({ v: 1, rank: 0, road: {}, streak: { n: 0, last: '', guard: 0 }, days: [], onb: '', today: { date: '', plan: [], done: [] }, xp: 0, games: [], tsume: { ta: 0, fam: {}, san: 0, miss: [], mlog: {} }, plan: '', stats: { v: 0, days: 0, solved: 0, grad: 0, games: 0, wins: 0, since: '', last: '' }, settings: { sound: true, judge: false, calm: false, theme: 'sumi', notify: false, ntime: '20:00', bgm: 'cool', furi: false }, loss: {}, daily: { date: '', road: 0, drill: 0, match: 0 }, premium: false });
   function merge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; } return a; }
   let save = DEF();
   try { const raw = localStorage.getItem(KEY); if (raw) save = merge(DEF(), JSON.parse(raw)); } catch (e) { try { localStorage.setItem(KEY + '-broken-' + Date.now(), localStorage.getItem(KEY) || ''); } catch (e2) { } }
+  /* 「ここまで来た」の累計。前からのデータで分かる分は引き継ぐ */
+  if (!save.stats.v) { const st = save.stats, ds = save.days || [], gs = save.games || []; st.v = 1; st.days = Math.max(st.days, ds.length); st.since = st.since || ds[0] || ''; st.last = st.last || ds[ds.length - 1] || ''; st.games = Math.max(st.games, gs.length); st.wins = Math.max(st.wins, gs.filter(g => g.win).length); }
   let saveWarned = false;
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { if (!saveWarned) { saveWarned = true; modal('<h3>保存できませんでした</h3><p>端末の空き容量を確認してください。今の進みぐあいは、このまま続けられます。</p><div class="row2"><button class="cta" data-close>閉じる</button></div>'); } } }
   const dayKey = d => { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -26,17 +28,22 @@
 
   /* ---------- デイリー上限（Plan A：無料ユーザー） ---------- */
   const DAILY_LIMIT = { road: 5, drill: 20, match: 3 };
+  /* 月額プラン：'' 無料 / muki ムキムキ（初段への道・道場が無制限） / kanpeki カンペキ（全部） */
+  const PLANS = { muki: { name: 'ムキムキプラン', price: 500, free: ['road', 'drill'] }, kanpeki: { name: 'カンペキプラン', price: 700, free: ['road', 'drill', 'match'] } };
+  if (save.premium && !save.plan) save.plan = 'kanpeki';
+  const planFree = type => !!(PLANS[save.plan] && PLANS[save.plan].free.includes(type));
+  const kanpeki = () => save.plan === 'kanpeki';
   function dailyReset() { const t = dayKey(); if (save.daily.date !== t) { save.daily = { date: t, road: 0, drill: 0, match: 0 }; persist(); } }
-  function dailyLeft(type) { if (save.premium) return Infinity; dailyReset(); return Math.max(0, DAILY_LIMIT[type] - (save.daily[type] || 0)); }
-  function dailyUse(type) { if (save.premium) return true; dailyReset(); if ((save.daily[type] || 0) >= DAILY_LIMIT[type]) return false; save.daily[type]++; persist(); return true; }
+  function dailyLeft(type) { if (planFree(type)) return Infinity; dailyReset(); return Math.max(0, DAILY_LIMIT[type] - (save.daily[type] || 0)); }
+  function dailyUse(type) { if (planFree(type)) return true; dailyReset(); if ((save.daily[type] || 0) >= DAILY_LIMIT[type]) return false; save.daily[type]++; persist(); return true; }
   async function dailyBlock(type) {
     const names = { road: '初段への道', drill: '道場の問題', match: 'AI対局' };
     const limits = { road: DAILY_LIMIT.road + 'ノード', drill: DAILY_LIMIT.drill + '問', match: DAILY_LIMIT.match + '局' };
     FX.sfx('end');
-    const v = await modal('<div class="kaya">' + Art.kaya('calm') + '</div><h3>今日の分は終わったよ</h3><p>「' + names[type] + '」は1日' + limits[type] + 'まで。<br>明日もやろうね、一歩ずつじゃ。</p><p class="prem-hint">プレミアム（月額480円）にすると<br>すべて無制限で楽しめます</p><div class="row2"><button class="cta" data-close>わかった</button><button class="ghostbtn" data-v="prem">プレミアムを見る</button></div>');
+    const v = await modal('<div class="kaya">' + Art.kaya('calm') + '</div><h3>今日の分は終わったよ</h3><p>「' + names[type] + '」は1日' + limits[type] + 'まで。<br>明日もやろうね、一歩ずつじゃ。</p><p class="prem-hint">' + (type === 'match' ? 'カンペキプラン（月額700円）なら<br>AI対局も無制限' : 'ムキムキプラン（月額500円）なら<br>初段への道と道場が無制限') + '</p><div class="row2"><button class="cta" data-close>わかった</button><button class="ghostbtn" data-v="prem">プランを見る</button></div>');
     if (v === 'prem') premiumInfo();
   }
-  function dailyTag(type) { if (save.premium) return ''; const left = dailyLeft(type); const lim = DAILY_LIMIT[type]; return '<span class="dleft">' + left + '/' + lim + '</span>'; }
+  function dailyTag(type) { if (planFree(type)) return ''; const left = dailyLeft(type); const lim = DAILY_LIMIT[type]; return '<span class="dleft">' + left + '/' + lim + '</span>'; }
 
   /* ---------- 問題データ ---------- */
   let TS = null, TIPS = {};
@@ -83,22 +90,22 @@
   const nodeOpen = n => { const i = ALLN.indexOf(n); return i === 0 || !!save.road[ALLN[i - 1].id] || !!save.road[n.id]; };
 
   /* ---------- 画面 ---------- */
-  const TITLES = { home: '爆裂将棋', road: '初段への道', match: '対局', tsume: '', fams: '', zukan: '', settings: '設定' };
-  const FOCUS = { lesson: 1, play: 1, review: 1, tsplay: 1 };
-  const VIEWS = { home: 'vHome', road: 'vRoad', lesson: 'vLesson', match: 'vMatchSetup', play: 'vMatch', review: 'vReview', tsume: 'vTsume', tsplay: 'vTsumePlay', settings: 'vSettings', fams: 'vFams', zukan: 'vZukan' };
+  const TITLES = { home: '爆裂将棋', road: '', match: '', tsume: '', fams: '', zukan: '', note: '', settings: '設定' };
+  const FOCUS = { lesson: 1, play: 1, review: 1, tsplay: 1, notecard: 1 };
+  const VIEWS = { home: 'vHome', road: 'vRoad', lesson: 'vLesson', match: 'vMatchSetup', play: 'vMatch', review: 'vReview', tsume: 'vTsume', tsplay: 'vTsumePlay', settings: 'vSettings', fams: 'vFams', zukan: 'vZukan', note: 'vNote', notecard: 'vNoteCard' };
   let cur = '';
   function show(v) {
     cur = v; $$('.view').forEach(e => e.classList.toggle('on', e.id === VIEWS[v]));
     document.body.classList.toggle('focus', !!FOCUS[v]);
     $('#viewTitle').textContent = TITLES[v] || '';
-    const tab = v === 'fams' || v === 'zukan' ? 'tsume' : v; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.route === tab));
+    const tab = v === 'fams' || v === 'zukan' || v === 'note' ? 'tsume' : v; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.route === tab));
     if (!FOCUS[v] && location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
     scrollTo(0, 0); fitBoard();
     /* BGM は対局・問題・レッスン中だけ流す */
     if (window.Bgm) { if (FOCUS[v] && save.settings.sound && (save.settings.bgm || 'cool') !== 'off') Bgm.play(save.settings.bgm || 'cool'); else if (!FOCUS[v]) Bgm.stop(); }
   }
   /* 盤を画面いっぱいに（将棋ウォーズのサイズ感）。対局・問題・レッスン中は、実際に空いている幅と高さから1マスの大きさを決める */
-  const FIT_H = { play: 1, lesson: 1, tsplay: 1 };
+  const FIT_H = { play: 1, lesson: 1, tsplay: 1, notecard: 1 };
   let fitQ = 0;
   function fitBoard() {
     const body = document.body, view = $('.view.on'), bw = view && view.querySelector('.bwrap');
@@ -125,7 +132,8 @@
   if (window.ResizeObserver) { const ro = new ResizeObserver(refit); $$('.view').forEach(v => ro.observe(v)); }
   function route(v) {
     FX.initAudio();
-    if (v === 'home') homeUI(); if (v === 'road') roadUI(); if (v === 'match') setupUI(); if (v === 'tsume') tsumeMenuUI(); if (v === 'settings') settingsUI(); if (v === 'fams') famListUI(); if (v === 'zukan') zukanUI();
+    if (v === 'home') homeUI(); if (v === 'road') roadUI(); if (v === 'match') setupUI(); if (v === 'tsume') tsumeMenuUI(); if (v === 'settings') settingsUI(); if (v === 'fams') famListUI(); if (v === 'zukan') zukanUI(); if (v === 'note') noteUI();
+    if (v === 'tsume' && !save.seenDojo && save.onb) { save.seenDojo = 1; persist(); setTimeout(dojoIntro, 350); }
     show(v);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-route]'); if (b) { FX.sfx('tap'); route(b.dataset.route); } });
@@ -139,9 +147,11 @@
     const m = $('#modal'); $('#mbox').innerHTML = html; m.classList.add('on');
     return new Promise(res => { m.onclick = e => { const b = e.target.closest('[data-v],[data-close]'); if (b) { m.classList.remove('on'); FX.sfx('tap'); res(b.dataset.v || null); } }; });
   }
-  function sheet(ok, title, desc, btn) {
-    const s = $('#sheet'); s.className = 'sheet on ' + (ok ? 'ok' : 'ng'); $('#shT').textContent = title; $('#shD').innerHTML = desc; $('#shGo').textContent = btn || 'つぎへ';
-    return new Promise(res => { $('#shGo').onclick = () => { s.className = 'sheet'; FX.sfx('tap'); res(); }; });
+  /* 答え合わせシート。alt を渡すと左にもう一つボタン（押されたら 'alt' を返す） */
+  function sheet(ok, title, desc, btn, alt) {
+    const s = $('#sheet'), a = $('#shAlt'), g = $('#shGo'); s.className = 'sheet on ' + (ok ? 'ok' : 'ng'); $('#shT').textContent = title; $('#shD').innerHTML = desc; g.textContent = btn || 'つぎへ';
+    a.style.display = alt ? '' : 'none'; if (alt) a.textContent = alt;
+    return new Promise(res => { const close = v => { s.className = 'sheet'; g.onclick = a.onclick = null; FX.sfx('tap'); res(v); }; g.onclick = () => close(); a.onclick = () => close('alt'); });
   }
 
   /* ---------- 共通の表示 ---------- */
@@ -168,6 +178,26 @@
       persist(); topUI(); if (window.Notify) Notify.sync(save); return true;
     }
     persist(); topUI(); if (window.Notify) Notify.sync(save); return false;
+  }
+
+  /* 累計を数える。稽古した日は、何か1つでもやった日（連続記録とは別に数える） */
+  const MILE = [100, 300, 500, 1000, 2000, 3000, 5000, 10000];
+  function tally(k, win) {
+    const st = save.stats, t = dayKey();
+    if (st.last !== t) { st.last = t; st.days++; if (!st.since) st.since = t; }
+    st[k]++; if (k === 'games' && win) st.wins++;
+    if (k === 'solved' && MILE.includes(st.solved)) setTimeout(() => toast('解いた問題 ' + st.solved + '問 突破！'), 900);
+    persist();
+  }
+  function cameUI() {
+    const el = $('#came'); if (!el) return; const st = save.stats;
+    const total = ALLN.length, cleared = ALLN.filter(n => save.road[n.id]).length;
+    if (!st.days && !cleared) { el.style.display = 'none'; return; } el.style.display = '';
+    const since = st.since ? (+st.since.slice(5, 7)) + '月' + (+st.since.slice(8, 10)) + '日から' : '';
+    const cell = (n, u, l) => '<div><b>' + n.toLocaleString() + '<small>' + u + '</small></b><span>' + l + '</span></div>';
+    el.innerHTML = '<div class="wk-h"><b>ここまで来た</b><span>' + since + '</span></div>'
+      + '<div class="came-g">' + cell(st.days, '日', '稽古した日') + cell(st.solved, '問', '解いた問題') + cell(st.games, '局', '指した対局') + cell(st.grad, '問', 'ノート卒業') + '</div>'
+      + '<div class="came-road"><span>初段への道</span><i><b style="width:' + Math.round(cleared / total * 100) + '%"></b></i><span>' + cleared + ' / ' + total + ' 関所</span></div>';
   }
 
   /* ---------- ホーム ---------- */
@@ -217,14 +247,14 @@
     const say = first ? SAY.first : allDone ? SAY.done : save.streak.last === yesterday() && save.streak.n > 1 ? SAY.streak(save.streak.n) : save.streak.last && save.streak.last < yesterday() ? SAY.gap : SAY.back;
     $('#kayaSay').textContent = save.flash === 'guard' ? 'お守りが連続記録を守ってくれたぞ。今日も一手ずつじゃ。' : save.flash === 'gotguard' ? save.streak.n + '日連続のごほうびに、お守りを1つ授けよう。1日休んでも記録を守ってくれる。' : savable() ? '昨日は休んだな。じゃが、お守りがある。今日稽古すれば連続記録は守られるぞ。' : say;
     if (save.flash) { delete save.flash; persist(); }
-    weekUI();
+    weekUI(); cameUI();
     $('#kayaHome').innerHTML = Art.kaya(allDone ? 'happy' : 'calm');
     const total = ALLN.length, cleared = ALLN.filter(n => save.road[n.id]).length;
-    $('#roadMeta').textContent = cleared + ' / ' + total;
+    $('#roadMeta').textContent = '習って昇級';
     /* デイリー残数 */
     dailyReset();
     const dEl = $('#dailyQuota');
-    if (dEl) dEl.innerHTML = save.premium ? '<span class="prem-badge">プレミアム</span>' : '今日の残り：道 <b>' + dailyLeft('road') + '</b>　問題 <b>' + dailyLeft('drill') + '</b>　対局 <b>' + dailyLeft('match') + '</b>';
+    if (dEl) dEl.innerHTML = kanpeki() ? '<span class="prem-badge">カンペキプラン</span>' : save.plan === 'muki' ? '<span class="prem-badge">ムキムキプラン</span>　今日の残り：対局 <b>' + dailyLeft('match') + '</b>' : '今日の残り：道 <b>' + dailyLeft('road') + '</b>　問題 <b>' + dailyLeft('drill') + '</b>　対局 <b>' + dailyLeft('match') + '</b>';
   }
   const savable = () => save.streak.last === daysAgo(2) && (save.streak.guard || 0) > 0 && save.streak.n > 0;
   /* 今週の稽古（月〜日）。稽古した日に印 */
@@ -412,8 +442,30 @@
     if (done) done();
     const firstTime = !before, nx = nextNode();
     FX.confetti(firstTime ? 60 : 20); FX.sfx('win');
-    const v = await modal('<div class="kaya">' + Art.kaya('happy') + '</div><h3>' + (firstTime ? '関所突破！' : 'クリア！') + '</h3><div class="big">' + '★'.repeat(stars) + '</div><p>' + n.label + '</p><div class="row2">' + (nx ? '<button class="cta" data-v="next">次の関所へ：' + nx.label + '</button>' : '') + '<button class="ghostbtn" data-v="road">道にもどる</button></div>');
+    const v = await modal('<div class="kaya">' + Art.kaya('happy') + '</div><h3>' + (firstTime ? '関所突破！' : 'クリア！') + '</h3><div class="big">' + '★'.repeat(stars) + '</div><p>' + n.label + '</p><div class="row2">' + (nx ? '<button class="cta" data-v="next">次の関所へ：' + nx.label + '</button>' : '') + (dojoFor(n) ? '<button class="ghostbtn" data-v="dojo">道場でこの技をきたえる</button>' : '') + '<button class="ghostbtn" data-v="road">道にもどる</button></div>');
+    if (v === 'dojo') { dojoFor(n)(); return 'dojo'; }
     return v;
+  }
+  /* ---------- 道（教科書）と道場（問題集）のつながり ---------- */
+  /* 道場のメニューに対応する関所。タグ「道の◯級・習った／先取り」に使う */
+  const DOJO_OF = { ta: n => n.type === 'ta', fams: n => n.type === 'fam' && n.unit.rank <= 4, san: n => n.type === 'mix' || (n.type === 'fam' && n.unit.rank >= 5), go5: n => n.type === 't5', nx: n => n.type === 'nx' };
+  function dojoTag(nodes) {
+    if (!nodes.length) return '';
+    const rs = nodes.map(n => n.unit.rank), lo = Math.min(...rs), hi = Math.max(...rs), learned = nodes.some(n => save.road[n.id]);
+    return '<span class="dtag">道の' + RANKS[lo] + (lo === hi ? '' : 'から') + '<em class="' + (learned ? 'ok' : 'pre') + '">' + (learned ? '習った' : '先取り') + '</em></span>';
+  }
+  /* 関所クリアのあと「道場でこの技をきたえる」で始めるもの（道場の回数に数える） */
+  function dojoFor(n) {
+    if (n.type === 'fam') return () => tsStart('fam', n.fam);
+    if (n.type === 'mix') return () => tsStart('san');
+    if (n.type === 't5') return () => tsStart('go5');
+    if (n.type === 'ta') return () => tsStart('ta');
+    if (n.type === 'nx') return () => { if (!dailyUse('drill')) return dailyBlock('drill'); runDrill({ kind: 'nx', rec: 'nx', title: n.label, pool: nxPool(n.fam, 10) }); };
+    if (n.type === 'line') return () => runLine({ free: true, line: n.line, label: n.label }, null);
+    return null;
+  }
+  async function dojoIntro() {
+    await modal('<div class="kaya">' + Art.kaya('calm') + '</div><h3>ここは爆裂道場</h3><p>「初段への道」が<b>教科書</b>なら、ここは<b>問題集</b>じゃ。<br>道で習った技を、何度でもきたえられる。<br>まだ習っていない技の<b>先取り</b>もよいぞ。<br>級を上げたいときは「初段への道」へ行くのじゃ。</p><div class="row2"><button class="cta" data-close>わかった</button></div>');
   }
 
   /* ---------- レッスン共通 ---------- */
@@ -478,6 +530,7 @@
     next();
   }
   async function afterLesson(v) {
+    if (v === 'dojo') return;
     if (v === 'next') { const nx = nextNode(); if (nx) return openNode(nx); }
     if (save.today.plan.some(p => !(save.today.done.includes(p.k + (p.id || '')) || (p.k === 'node' && save.road[p.id])))) return route('home');
     route(v === 'road' ? 'road' : 'home');
@@ -589,7 +642,7 @@
   const WORDS = ['詰み！', 'ズドン', 'バキィ', 'ドゴォ', '爆裂！！', '粉砕！！', '天晴！！'];
   function tsCorrect(m) {
     T.picker.lock = true; T.ok++; T.combo++; T.maxCombo = Math.max(T.maxCombo, T.combo);
-    const idx = TS.indexOf(T.z); save.tsume.miss = save.tsume.miss.filter(i => i !== idx);
+    tally('solved'); if (noteClear(T.z)) { save.stats.grad++; if (T.mode !== 'ta') toast('まちがいノートから卒業！'); }
     T.score += Math.round(100 * (1 + Math.min(T.combo - 1, 20) * .1) * (T.z.n === 3 ? 2 : 1)); tsHud();
     const c = tb.center(m.to), lv = Math.min(6, T.combo), w = T.combo >= 7 ? WORDS[6] : T.combo >= 5 ? WORDS[4 + T.combo % 2] : WORDS[Math.min(3, T.combo - 1)];
     FX.sfx('boom', lv); FX.boom(c.x, c.y, save.settings.calm ? 1 : lv, w, c.w);
@@ -599,7 +652,7 @@
   /* 次の一手：正解なら続きの手順を見せてから解説 */
   async function nxCorrect(m) {
     T.picker.lock = true; T.ok++; T.combo++; T.maxCombo = Math.max(T.maxCombo, T.combo);
-    const idx = TS.indexOf(T.z); save.tsume.miss = save.tsume.miss.filter(i => i !== idx);
+    tally('solved'); if (noteClear(T.z)) { save.stats.grad++; toast('まちがいノートから卒業！'); }
     T.score += 100; tsHud();
     const c = tb.center(m.to); FX.sfx('good'); FX.boom(c.x, c.y, save.settings.calm ? 1 : Math.min(4, 1 + T.combo), T.z.f.includes('寄せ') ? '寄せ！' : '好手！', c.w);
     if (T.combo >= 3 && T.combo % 2 === 1) { const pk = m.drop ? m.t : m.pr ? S.promote(m.t) : m.t; Chars.cutin(pk, null, { dur: 900 }); }
@@ -657,24 +710,68 @@
     const stars = R.ng === 0 ? 3 : R.ng <= 2 ? 2 : 1;
     const v = await clearNode(R.node, stars, () => R.onEnd && R.onEnd(R)); return afterLesson(v);
   }
+  /* ---------- 正解の手順（盤で見せる） ---------- */
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const lastOf = m => [m.to].concat(m.drop ? [] : [m.from]);
+  /* その局面からの正解手順 [{ m, p }]（p は指す前の局面）。手順データのない3手詰は、玉方の応手を出題時と同じ決め方で補う */
+  function ansSeq(z, p0, stage) {
+    const out = []; let p = p0;
+    const push = u => { const m = u && S.legal(p).find(x => S.moveUsi(x) === u); if (!m) return false; out.push({ m, p }); p = S.play(p, m); return true; };
+    if (z.pv) { for (const u of z.pv.slice(stage || 0)) if (!push(u)) break; return out; }
+    if (z.k === 'nx' || z.n === 1) { if (!push(z.a)) { const mt = S.legal(p).find(x => S.isMate(S.play(p, x))); if (mt) out.push({ m: mt, p }); } return out; }
+    if (!push(z.a)) return out;
+    const rs = S.legal(p), sc = r => r.drop ? 0 : p.b[r.to] ? 2 : 1; rs.sort((a, b) => sc(b) - sc(a));
+    if (!rs.length) return out; out.push({ m: rs[0], p }); p = S.play(p, rs[0]);
+    const mt = S.legal(p).find(x => S.isMate(S.play(p, x))); if (mt) out.push({ m: mt, p });
+    return out;
+  }
+  /* 次に指す手を矢印と半透明の駒で示す */
+  function ansMarks(m, p) { const o = lineArrow(m); o.ghost = { sq: m.to, v: (p.side === 0 ? 1 : -1) * (m.pr ? S.promote(m.t) : m.t) }; return o; }
+  const seqJa = (seq, cur) => seq.map((x, j) => j === cur ? '<em>' + S.moveJa(x.p, x.m) + '</em>' : S.moveJa(x.p, x.m)).join('　');
+  /* 手順を盤の上で1手ずつ動かす。alive() が false になったら止める */
+  async function animSeq(board, p0, seq, st0, alive, onStep) {
+    board.render(p0, st0);
+    for (let i = 0; i < seq.length; i++) {
+      const { m, p } = seq[i]; if (onStep) onStep(i);
+      board.render(p, Object.assign({}, st0, ansMarks(m, p))); await wait(i ? 550 : 800); if (!alive()) return false;
+      board.render(S.play(p, m), Object.assign({}, st0, { last: lastOf(m), arrive: m.to })); FX.sfx('move'); await wait(500); if (!alive()) return false;
+    }
+    if (onStep) onStep(seq.length); return true;
+  }
+  /* まちがいノート：どこで間違えた問題も、ここに記録する */
+  const tsSrc = R => R.kind === 'note' ? 'まちがいノート' : R.node ? '初段への道' : R.title === '実力判定' ? '実力判定' : R.title === 'ウォームアップ' ? 'ウォームアップ' : '道場';
+  function noteMiss(z, src) {
+    const idx = TS.indexOf(z); if (idx < 0) return;
+    const ms = save.tsume.miss, k = ms.indexOf(idx); if (k >= 0) ms.splice(k, 1); ms.push(idx);
+    const lg = save.tsume.mlog || (save.tsume.mlog = {});
+    while (ms.length > 300) delete lg[ms.shift()];
+    const e = lg[idx] || { c: 0 }; e.c++; e.d = dayKey(); if (!e.s || src !== 'まちがいノート') e.s = src; lg[idx] = e; persist();
+  }
+  function noteClear(z) { const idx = TS.indexOf(z), had = save.tsume.miss.includes(idx); save.tsume.miss = save.tsume.miss.filter(i => i !== idx); if (save.tsume.mlog) delete save.tsume.mlog[idx]; return had; }
+
   async function tsWrong() {
     if (T.mode === 'line') return lineShow();
     T.picker.lock = true; T.ng++; T.combo = 0; FX.sfx('miss'); FX.shake(6, 240);
-    const idx = TS.indexOf(T.z); if (idx >= 0 && !save.tsume.miss.includes(idx)) { save.tsume.miss.push(idx); if (save.tsume.miss.length > 300) save.tsume.miss.shift(); } persist();
-    const p0 = T.z.pv && T.z.n >= 5 ? T.stagePos : S.fromSfen(T.z.s), ansU = T.z.pv && T.z.n >= 5 ? T.z.pv[T.stage] : T.z.a;
-    const m = ansU ? S.legal(p0).find(x => S.moveUsi(x) === ansU) : (T.z.n >= 3 && T.stage > 0 ? S.legal(p0).find(x => S.isMate(S.play(p0, x))) : null);
-    T.pos = p0; T.last = [];
-    const marks = {}; if (m) { marks[m.to] = 'ans'; if (!m.drop) marks[m.from] = 'ans'; }
-    tsRender({ marks, ghost: m ? { sq: m.to, v: m.pr ? S.promote(m.t) : m.t } : null, arrows: m ? [{ from: m.drop ? -1 : m.from, to: m.to }] : [] });
-    tsHud();
-    if (T.mode === 'ta') { tsLater(() => { T.i++; tsNext(); }, 1000); return; }
-    const R = T;
-    await sheet(false, 'ちがう！', '正解は <b>' + (m ? S.moveJa(p0, m) : T.z.a) + '</b>。' + (T.z.k === 'nx' ? (T.z.e || '') : (TIPS[T.z.f] || '')));
-    if (T === R && !R.over) { T.i++; tsNext(); }
+    noteMiss(T.z, tsSrc(T));
+    const z = T.z, multi = !!(z.pv && z.n >= 5), p0 = multi ? T.stagePos : S.fromSfen(z.s), seq = ansSeq(z, p0, multi ? T.stage : 0), m = seq[0] && seq[0].m;
+    const st0 = { topHand: z.k === 'nx' ? undefined : false, topLabel: '玉方：残りの駒すべて' };
+    if (T.mode === 'ta') { T.pos = p0; T.last = []; tsRender(m ? ansMarks(m, p0) : {}); tsHud(); tsLater(() => { T.i++; tsNext(); }, 1000); return; }
+    const R = T, alive = () => T === R && !R.over;
+    await wait(450); if (!alive()) return;
+    const desc = '正解は <b>' + (seq.length ? (z.k === 'nx' ? S.moveJa(seq[0].p, seq[0].m) : seqJa(seq, -1)) : z.a) + '</b>。' + (z.k === 'nx' ? (z.e || '') : (TIPS[z.f] || '')) + '<br><small>この問題は「まちがいノート」に入りました</small>';
+    for (;;) {
+      const ok = await animSeq(tb, p0, seq, st0, alive, i => { $('#tsTip').innerHTML = '<b>正解の手順</b><span>' + seqJa(seq, i) + '</span>'; });
+      if (!ok) return;
+      R.pos = seq.length ? S.play(seq[seq.length - 1].p, seq[seq.length - 1].m) : p0; R.last = seq.length ? lastOf(seq[seq.length - 1].m) : [];
+      const v = await sheet(false, 'ちがう！', desc, 'つぎへ', seq.length ? 'もう一度見る' : null);
+      if (!alive()) return;
+      if (v !== 'alt') break;
+    }
+    T.i++; tsNext();
   }
   $('#tsHint').onclick = () => { if (!T || T.picker.lock) return; if (T.mode === 'line') return lineHint(); T.hint = true; tsHud(); FX.sfx('tap'); const a = T.z.pv && T.z.n >= 5 ? T.z.pv[T.stage] : T.z.a; if (T.stage === 0 || (T.z.pv && T.z.n >= 5 && T.stage < T.z.n - 1)) { if (a.includes('*')) T.picker.tapHand({ P: 1, L: 2, N: 3, S: 4, G: 5, B: 6, R: 7 }[a[0]]); else T.picker.tapSq(S.usiSq(a.slice(0, 2))); tsRender(); } };
   $('#tsSkip').onclick = () => { if (!T || T.picker.lock) return; tsWrong(); };
-  $('#tsQuit').onclick = async () => { const v = await modal('<h3>やめますか？</h3><div class="row2"><button class="cta" data-v="stay">つづける</button><button class="ghostbtn" data-v="quit">やめる</button></div>'); if (v === 'quit' && T) { T.over = true; clearInterval(T.timer); const back = T.node && !T.node.free ? 'road' : T.title === 'ウォームアップ' ? 'home' : 'tsume'; T = null; route(back); } };
+  $('#tsQuit').onclick = async () => { const v = await modal('<h3>やめますか？</h3><div class="row2"><button class="cta" data-v="stay">つづける</button><button class="ghostbtn" data-v="quit">やめる</button></div>'); if (v === 'quit' && T) { T.over = true; clearInterval(T.timer); const back = T.back || (T.node && !T.node.free ? 'road' : T.title === 'ウォームアップ' ? 'home' : 'tsume'); T = null; route(back); } };
   async function tsFinish() {
     if (!T || T.over) return; const R = T; R.over = true; clearInterval(R.timer); R.picker.lock = true;
     await new Promise(r => setTimeout(r, 500));
@@ -686,7 +783,7 @@
       if (R.fam && R.ok > (save.tsume.fam[R.fam] || 0)) { save.tsume.fam[R.fam] = R.ok; isNew = true; }
       if (R.san && R.ok > save.tsume.san) { save.tsume.san = R.ok; isNew = true; }
       if (R.rec && R.ok > (save.tsume[R.rec] || 0)) { save.tsume[R.rec] = R.ok; isNew = true; }
-      html = '<h3>' + (R.title || '結果') + '</h3><div class="big">' + R.ok + '<span style="font-size:22px"> / ' + R.pool.length + '</span></div><p>最大 ' + R.maxCombo + 'コンボ' + (R.ng ? '<br>間違えた問題は「復習」に入りました' : '') + '</p>';
+      html = '<h3>' + (R.title || '結果') + '</h3><div class="big">' + R.ok + '<span style="font-size:22px"> / ' + R.pool.length + '</span></div><p>最大 ' + R.maxCombo + 'コンボ' + (R.ng ? '<br>間違えた問題は「まちがいノート」に入りました' : '') + '</p>';
     }
     persist(); T = null;
     const passed = R.node ? (R.mode === 'ta' ? R.score >= R.target : R.ok >= R.pass) : true;
@@ -702,12 +799,13 @@
     $('#recTa').textContent = '最高 ' + save.tsume.ta + '点';
     $('#recFam').textContent = Object.keys(save.tsume.fam).filter(f => save.tsume.fam[f] >= 10).length + '筋 達成';
     $('#recSan').textContent = '最高 ' + save.tsume.san + '問';
-    $('#recGo5').textContent = '最高 ' + (save.tsume.go5 || 0) + '問'; $('#recNx').textContent = '最高 ' + (save.tsume.nx || 0) + '問'; $('#recRev').textContent = save.tsume.miss.length + '問';
+    $('#recGo5').textContent = '最高 ' + (save.tsume.go5 || 0) + '問'; $('#recNx').textContent = '最高 ' + (save.tsume.nx || 0) + '問'; $('#recRev').textContent = save.tsume.miss.length + '問'; $('#recNote').textContent = save.tsume.miss.length + '問';
     /* 道場のデイリー残数 */
-    const dEl = $('#dojoQuota'); if (dEl) dEl.innerHTML = save.premium ? '' : '今日の残り：<b>' + dailyLeft('drill') + '</b> / ' + DAILY_LIMIT.drill + '問';
+    const dEl = $('#dojoQuota'); if (dEl) dEl.innerHTML = planFree('drill') ? '' : '今日の残り：<b>' + dailyLeft('drill') + '</b> / ' + DAILY_LIMIT.drill + '問';
     $('#recZukan').textContent = zukanCount() + ' / 15';
+    $$('#vTsume [data-tsume]').forEach(b => { const f = DOJO_OF[b.dataset.tsume]; const old = b.querySelector('.dtag'); if (old) old.remove(); if (f) b.insertAdjacentHTML('beforeend', dojoTag(ALLN.filter(f))); });
     const lm = $('#lineMenu'); lm.innerHTML = '';
-    tsReady.then(() => { lm.innerHTML = ''; for (const [id, L] of Object.entries(LINES)) { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = '<span class="rec">' + (save.lines && save.lines[id] ? '済' : '') + '</span><div class="t">' + L.name + '</div><div class="d">' + L.sub + '</div>'; b.onclick = () => { FX.sfx('tap'); runLine({ free: true, line: id, label: L.name }, null); }; lm.appendChild(b); } });
+    tsReady.then(() => { lm.innerHTML = ''; for (const [id, L] of Object.entries(LINES)) { const b = document.createElement('button'); b.className = 'btn'; b.innerHTML = '<span class="rec">' + (save.lines && save.lines[id] ? '済' : '') + '</span><div class="t">' + L.name + '</div><div class="d">' + L.sub + '</div>' + dojoTag(ALLN.filter(n => n.type === 'line' && n.line === id)); b.onclick = () => { FX.sfx('tap'); runLine({ free: true, line: id, label: L.name }, null); }; lm.appendChild(b); } });
   }
   $$('[data-tsume]').forEach(b => b.onclick = async () => {
     FX.initAudio(); FX.sfx('tap'); await tsReady; const k = b.dataset.tsume;
@@ -718,7 +816,7 @@
   function famListUI() {
     const el = $('#famList'); el.innerHTML = ''; if (!TS.length) { tsReady.then(() => cur === 'fams' && famListUI()); return; }
     const fams = [...new Set(TS.filter(z => z.n === 1).map(z => z.f))];
-    for (const f of fams) { const b = document.createElement('button'); b.className = 'fam'; const n = save.tsume.fam[f] || 0; b.innerHTML = '<div class="t">' + f + '</div><div class="d">' + (TIPS[f] || '') + '</div><div class="st">' + (n >= 10 ? '★ 達成 ' : '') + '最高 ' + n + '/10</div>'; b.onclick = () => { FX.sfx('tap'); tsStart('fam', f); }; el.appendChild(b); }
+    for (const f of fams) { const b = document.createElement('button'); b.className = 'fam'; const n = save.tsume.fam[f] || 0; b.innerHTML = '<div class="t">' + f + '</div><div class="d">' + (TIPS[f] || '') + '</div><div class="st">' + (n >= 10 ? '★ 達成 ' : '') + '最高 ' + n + '/10</div>' + dojoTag(ALLN.filter(nd => nd.type === 'fam' && nd.fam === f)); b.onclick = () => { FX.sfx('tap'); tsStart('fam', f); }; el.appendChild(b); }
   }
   function tsStart(kind, fam) {
     /* デイリー上限チェック（道場の問題） */
@@ -730,6 +828,74 @@
     if (kind === 'nx') return runDrill({ kind, rec: 'nx', title: '次の一手', pool: nxPool(null, 10) });
     if (kind === 'rev') return runDrill({ kind, title: '復習', pool: shuffle(save.tsume.miss.map(i => TS[i]).filter(Boolean)).slice(0, 20) });
   }
+
+  /* ---------- まちがいノート ---------- */
+  const kindName = z => z.k === 'nx' ? '次の一手' : z.n + '手詰';
+  const NT_CATS = [['all', 'すべて'], ['1', '1手詰'], ['3', '3手詰'], ['5', '5手詰'], ['nx', '次の一手']];
+  const ntMatch = (z, f) => f === 'all' || (f === 'nx' ? z.k === 'nx' : z.k !== 'nx' && String(z.n) === f);
+  let ntF = 'all', ntMax = 40;
+  function miniBoard(z) {
+    const p = S.fromSfen(z.s); let h = '';
+    for (let i = 0; i < 81; i++) { const v = p.b[i], t = Math.abs(v); h += v ? '<i' + (v < 0 ? ' class="g"' : '') + '>' + (t === 8 ? (v > 0 ? '王' : '玉') : S.KANJI[t]) + '</i>' : '<i></i>'; }
+    return '<div class="nt-mini" aria-hidden="true">' + h + '</div>';
+  }
+  const ntList = () => TS ? save.tsume.miss.filter(i => TS[i]).slice().reverse() : [];
+  const ntCur = () => ntList().filter(i => ntMatch(TS[i], ntF));
+  function noteUI() {
+    if (!TS) { tsReady.then(() => cur === 'note' && noteUI()); return; }
+    const lg = save.tsume.mlog || {}, all = ntList();
+    if (!all.some(i => ntMatch(TS[i], ntF))) ntF = 'all';
+    $('#ntFilter').innerHTML = NT_CATS.map(([k, l]) => { const c = all.filter(i => ntMatch(TS[i], k)).length; return k === 'all' || c ? '<button class="chip' + (ntF === k ? ' on' : '') + '" data-f="' + k + '">' + l + ' ' + c + '</button>' : ''; }).join('');
+    $$('#ntFilter [data-f]').forEach(b => b.onclick = () => { FX.sfx('tap'); ntF = b.dataset.f; ntMax = 40; noteUI(); });
+    const list = all.filter(i => ntMatch(TS[i], ntF)), el = $('#ntList'); el.innerHTML = '';
+    $('#ntRev').style.display = all.length ? '' : 'none';
+    if (!list.length) { el.innerHTML = '<p class="lead">まだありません。<br>道場や初段への道で間違えた問題が、ここにたまります。</p>'; return; }
+    list.slice(0, ntMax).forEach((idx, j) => {
+      const z = TS[idx], e = lg[idx], b = document.createElement('button'); b.className = 'nt-item';
+      const dd = e && e.d ? (+e.d.slice(5, 7)) + '/' + (+e.d.slice(8, 10)) : '';
+      b.innerHTML = miniBoard(z) + '<div class="nt-tx"><div class="t">' + z.f + '</div><div class="d">' + (z.f === kindName(z) ? '' : kindName(z) + '　') + '★'.repeat(z.d || 1) + '<br>' + [e && e.s, dd].filter(Boolean).join('・') + '</div></div>' + (e && e.c > 1 ? '<span class="c">×' + e.c + '</span>' : '');
+      b.onclick = () => { FX.sfx('tap'); noteCard(list, j); };
+      el.appendChild(b);
+    });
+    if (list.length > ntMax) { const m = document.createElement('button'); m.className = 'ghostbtn'; m.textContent = 'もっと見る（残り' + (list.length - ntMax) + '問）'; m.onclick = () => { ntMax += 40; noteUI(); }; el.appendChild(m); }
+  }
+  $('#ntRev').onclick = () => { FX.sfx('tap'); tsStart('rev'); };
+  /* 1問を盤で見返す。◀▶で正解手順を1手ずつ、「手順を再生」でアニメ */
+  const nb = new Board($('#ncBoard'), {});
+  let NC = null;
+  function noteCard(list, i) {
+    if (!list.length) return route('note');
+    i = (i + list.length) % list.length; const z = TS[list[i]]; if (!z) return route('note');
+    const p0 = S.fromSfen(z.s);
+    NC = { list, i, z, p0, seq: ansSeq(z, p0, 0), k: 0, run: 0, st0: { topHand: z.k === 'nx' ? undefined : false, topLabel: '玉方：残りの駒すべて', topName: '相手', botName: '持駒' } };
+    show('notecard'); nb.setViewer(0);
+    $('#ncHud').innerHTML = '<b>' + (i + 1) + '</b> / ' + list.length + '　' + kindName(z);
+    ncShow(0);
+  }
+  function ncShow(k) {
+    const N = NC; if (!N) return; N.run++; N.k = Math.max(0, Math.min(N.seq.length, k));
+    let p = N.p0; const st = Object.assign({}, N.st0);
+    if (N.k > 0) { const x = N.seq[N.k - 1]; p = S.play(x.p, x.m); st.last = lastOf(x.m); st.arrows = [{ from: x.m.drop ? -1 : x.m.from, to: x.m.to }]; }
+    nb.render(p, st);
+    const z = N.z, ask = z.k === 'nx' ? (z.f.includes('寄せ') ? '相手玉を寄せる一手は？' : 'いちばん良い一手は？') : z.n === 1 ? '王手で詰ませる一手は？' : '王手を続けて詰ませよう';
+    $('#ncTip').innerHTML = '<b>' + z.f + '</b><span>' + (N.k === 0 ? '先手番。' + ask : N.k === N.seq.length ? (z.k === 'nx' ? (z.e || '') : (TIPS[z.f] || '詰み！')) : (TIPS[z.f] || '')) + '</span>';
+    $('#ncInfo').innerHTML = N.k === 0 ? '問題の局面<br><small>▶で正解を1手ずつ</small>' : N.k + ' / ' + N.seq.length + '　<b>' + S.moveJa(N.seq[N.k - 1].p, N.seq[N.k - 1].m) + '</b>' + (N.k === N.seq.length && z.k !== 'nx' ? '<br><small>詰み</small>' : '');
+  }
+  $('#ncPrev').onclick = () => { if (NC) { FX.sfx('tap'); ncShow(NC.k - 1); } };
+  $('#ncNext').onclick = () => { if (NC) { FX.sfx('tap'); ncShow(NC.k + 1); } };
+  $('#ncPlay').onclick = async () => {
+    if (!NC) return; FX.sfx('tap'); const N = NC, run = ++N.run, alive = () => NC === N && N.run === run && cur === 'notecard';
+    const ok = await animSeq(nb, N.p0, N.seq, N.st0, alive, i => { $('#ncInfo').innerHTML = '再生中<br>' + seqJa(N.seq, i); });
+    if (ok) ncShow(N.seq.length);
+  };
+  /* 解き直しは道場の回数に数えない（見返しの続きなので） */
+  $('#ncTry').onclick = () => {
+    if (!NC) return; FX.sfx('tap'); const N = NC; N.run++;
+    runDrill({ kind: 'note', title: '解き直し', pool: [N.z], back: 'note', onEnd: r => { if (r.ok) return route('note'); const l = ntCur(); noteCard(l, Math.max(0, l.indexOf(TS.indexOf(N.z)))); } });
+  };
+  $('#ncBack').onclick = () => { FX.sfx('tap'); if (NC) NC.run++; route('note'); };
+  $('#ncPrevQ').onclick = () => { if (NC) { FX.sfx('tap'); NC.run++; noteCard(NC.list, NC.i - 1); } };
+  $('#ncNextQ').onclick = () => { if (NC) { FX.sfx('tap'); NC.run++; noteCard(NC.list, NC.i + 1); } };
 
   /* ---------- AI対局 ---------- */
   const AIL = [ /* 考える時間ms, 揺らぎcp, 大悪手率 */
@@ -860,7 +1026,7 @@
     const R = G; if (R.over) return; R.over = true; R.picker.lock = true; AI.stop(); mState();
     const lvl = R.level; if (win) save.loss[lvl] = 0; else if (win === false) save.loss[lvl] = (save.loss[lvl] || 0) + 1;
     const mine = R.recs.filter(r => r.side === R.me && r.grade), cnt = g => mine.filter(r => r.grade === g).length;
-    save.games.push({ d: dayKey(), lv: lvl, win, n: R.hist.length, best: cnt('best'), bad: cnt('bad') }); if (save.games.length > 200) save.games.shift();
+    save.games.push({ d: dayKey(), lv: lvl, win, n: R.hist.length, best: cnt('best'), bad: cnt('bad') }); if (save.games.length > 200) save.games.shift(); tally('games', win);
     persist();
     await new Promise(r => setTimeout(r, win ? 900 : 700));
     if (win) { FX.confetti(70); FX.sfx('win'); } else FX.sfx('lose');
@@ -926,10 +1092,10 @@
     $('#setNtime').value = save.settings.ntime || '20:00'; $('#ntimeRow').hidden = !(nav && save.settings.notify);
     $('#setBgm').value = save.settings.bgm || 'cool'; $('#setFuri').checked = !!save.settings.furi;
     /* BGM制限：無料は cool のみ */
-    $$('#setBgm option').forEach(o => { if (o.value !== 'cool' && o.value !== 'off') o.disabled = !save.premium; });
+    $$('#setBgm option').forEach(o => { if (o.value !== 'cool' && o.value !== 'off') o.disabled = !kanpeki(); });
     /* プレミアム表示 */
-    const pEl = $('#premStatus'); if (pEl) pEl.innerHTML = save.premium ? '<b style="color:var(--shu)">✦ プレミアム会員</b>' : '<span>無料プラン</span><button class="ghostbtn sm" id="goPrem">プレミアムにする</button>';
-    if (!save.premium && $('#goPrem')) $('#goPrem').onclick = () => premiumInfo();
+    const pEl = $('#premStatus'); if (pEl) pEl.innerHTML = (save.plan ? '<b style="color:var(--shu)">✦ ' + PLANS[save.plan].name + '</b>' : '<span>無料プラン</span>') + (kanpeki() ? '' : '<button class="ghostbtn sm" id="goPrem">プランを見る</button>');
+    if ($('#goPrem')) $('#goPrem').onclick = () => premiumInfo();
     $('#setSound').checked = save.settings.sound; $('#setJudge').checked = save.settings.judge; $('#setCalm').checked = save.settings.calm;
     AI.ready.then(k => { $('#aboutEng').textContent = '思考エンジン：' + AI.name; });
     $('#verLine').textContent = 'Ver.' + RELEASE.version + '（' + RELEASE.name + '）発行元：寄り道クリエイティブ';
@@ -944,7 +1110,7 @@
   $('#setFuri').onchange = e => { save.settings.furi = e.target.checked; persist(); Furi.set(save.settings.furi); };
   $('#setBgm').onchange = e => {
     const v = e.target.value;
-    if (!save.premium && v !== 'cool' && v !== 'off') { e.target.value = save.settings.bgm || 'cool'; premiumInfo(); return; }
+    if (!kanpeki() && v !== 'cool' && v !== 'off') { e.target.value = save.settings.bgm || 'cool'; premiumInfo(); return; }
     save.settings.bgm = v; persist(); if (save.settings.sound) Bgm.preview(v);
   };
   $('#setSound').onchange = e => { save.settings.sound = e.target.checked; FX.setSound(save.settings.sound); persist(); if (!save.settings.sound) Bgm.stop(); };
@@ -953,8 +1119,13 @@
 
   /* ---------- プレミアム ---------- */
   async function premiumInfo() {
-    const v = await modal('<div class="kaya">' + Art.kaya('happy') + '</div><h3>プレミアム</h3><p class="prem-list"><b>月額480円</b>で、すべてが無制限に。</p><ul class="prem-ul"><li>初段への道・道場・AI対局 — 無制限</li><li>BGM 全3曲（のんびり・ドーパミン）</li><li>駒の精 図鑑の裏話・特別セリフ</li><li>対局後の棋譜解析（評価値つき）</li><li>AIの強さ上限解放（有段者レベル）</li></ul><p style="font-size:13px;opacity:.7">※ 準備中です。リリース時にお知らせします。</p><div class="row2"><button class="cta" data-close>閉じる</button></div>');
+    const cur = save.plan, tag = k => cur === k ? '<em>いまのプラン</em>' : '';
+    await modal('<div class="kaya">' + Art.kaya('happy') + '</div><h3>月額プラン</h3><div class="plans">'
+      + '<div class="plan"><div class="pn">ムキムキ<small>プラン</small>' + tag('muki') + '</div><div class="pp">月額<b>500</b>円</div><ul><li>初段への道 無制限</li><li>爆裂道場 無制限</li><li class="no">AI対局は1日3局</li></ul></div>'
+      + '<div class="plan best"><div class="pn">カンペキ<small>プラン</small>' + tag('kanpeki') + '</div><div class="pp">月額<b>700</b>円</div><ul><li>ムキムキの全部</li><li>AI対局 無制限</li><li>棋譜解析（評価値つき）</li><li>AIの強さ上限解放</li><li>BGM全3曲・図鑑の裏話</li></ul></div>'
+      + '</div><p class="plan-free">無料でも毎日：初段への道 ' + DAILY_LIMIT.road + '関所・道場 ' + DAILY_LIMIT.drill + '問・AI対局 ' + DAILY_LIMIT.match + '局</p><p style="font-size:13px;opacity:.7">※ 準備中です。リリース時にお知らせします。</p><div class="row2"><button class="cta" data-close>閉じる</button></div>');
   }
+
 
   /* ---------- 起動 ---------- */
   FX.setSound(save.settings.sound); document.body.classList.toggle('calm', save.settings.calm); applyTheme();

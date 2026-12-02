@@ -44,10 +44,11 @@
         <button class="cta" id="todayGo">稽古をはじめる</button>
       </div>
       <div class="week" id="week"></div>
+      <div class="came" id="came"></div>
       <button class="goalcard" id="goalCard"></button>
       <div class="grid3">
-        <button class="tile" data-route="road"><b>初段への道</b><span id="roadMeta">本コース</span></button>
-        <button class="tile dark" data-route="tsume"><b>爆裂道場</b><span>自由練習</span></button>
+        <button class="tile" data-route="road"><b>初段への道</b><span id="roadMeta">習って昇級</span></button>
+        <button class="tile dark" data-route="tsume"><b>爆裂道場</b><span>何度でも練習</span></button>
         <button class="tile" data-route="match"><b>AI対局</b><span>一局指す</span></button>
       </div>
       <button class="roadlink" data-route="zukan"><span>駒の精図鑑</span><b id="zukanMeta"></b></button>
@@ -55,7 +56,12 @@
     </section>
 
     <!-- 初段への道 -->
-    <section class="view" id="vRoad"><p class="lead road-lead"><b>本コース。</b>関所を順番にこえると級が上がる。迷ったらここを進めばよい。</p><div id="roadList"></div></section>
+    <section class="view" id="vRoad">
+      <div class="logo">初段への<b>道</b></div>
+      <p class="lead"><b>教科書：習って、昇級する本コース。</b>関所を順番にこえると級が上がる。迷ったらここを進めばよい。</p>
+      <div class="legend"><b>関所の上の★は成績</b><span><i>★</i>突破</span><span><i>★★</i>よくできた</span><span><i>★★★</i>かんぺき</span><small>クリアした関所も、もう一度挑戦して★を増やせる</small></div>
+      <div id="roadList"></div>
+    </section>
 
     <!-- レッスン（駒の動き・○×・詰将棋ドリル） -->
     <section class="view" id="vLesson">
@@ -68,6 +74,7 @@
 
     <!-- 対局の準備 -->
     <section class="view" id="vMatchSetup">
+      <div class="logo">AI<b>対局</b></div>
       <p class="lead"><b>AIと一局。</b>一手ごとにエンジンが評価し、好手ほど決め技が派手に決まる。</p>
       <div class="sec-h">相手の強さ</div>
       <div class="levels" id="levelList"></div>
@@ -97,7 +104,7 @@
     <!-- 爆裂詰将棋 -->
     <section class="view" id="vTsume">
       <div class="logo">爆裂<b>道場</b></div>
-      <p class="lead"><b>自由練習の場。</b>好きなものを、好きなだけ。<br>級は「初段への道」で上がる。ここでは筋をきたえるのじゃ。</p>
+      <p class="lead"><b>問題集：きたえる、何度でも。</b>道で習った技を、好きなだけ練習する場所。<br>ここでは級は上がらない。級を上げるのは「初段への道」じゃ。</p>
       <div class="daily-quota dojo" id="dojoQuota"></div>
       <div class="sec-h">詰将棋</div>
       <div class="menu">
@@ -114,7 +121,8 @@
       <div class="menu" id="lineMenu"></div>
       <div class="sec-h">ふりかえり</div>
       <div class="menu">
-        <button class="btn" data-tsume="rev"><span class="rec" id="recRev"></span><div class="t">復習</div><div class="d">間違えた問題だけをもう一度</div></button>
+        <button class="btn" data-route="note"><span class="rec" id="recNote"></span><div class="t">まちがいノート ›</div><div class="d">間違えた問題を盤で見返す。正解の手順も1手ずつ再生できる</div></button>
+        <button class="btn" data-tsume="rev"><span class="rec" id="recRev"></span><div class="t">復習</div><div class="d">間違えた問題だけを、まとめて解き直す</div></button>
         <button class="btn" data-route="zukan"><span class="rec" id="recZukan"></span><div class="t">駒の精図鑑 ›</div><div class="d">出会った駒の精たち。成らせると覚醒した姿に会える</div></button>
       </div>
     </section>
@@ -132,6 +140,23 @@
       <div class="logo sm">駒の精<b>図鑑</b></div>
       <p class="lead" id="zukanLead"></p>
       <div class="zukan" id="zukanList"></div>
+    </section>
+
+    <!-- まちがいノート -->
+    <section class="view" id="vNote">
+      <div class="logo">まちがい<b>ノート</b></div>
+      <p class="lead">間違えた問題は、ぜんぶここに残る。<br>正解の手順を盤で見て、解き直して「卒業」させよう。</p>
+      <div class="nt-filter" id="ntFilter"></div>
+      <button class="btn red" id="ntRev"><div class="t">まとめて解き直す</div><div class="d">ノートの問題から最大20問（道場の1回分）</div></button>
+      <div class="nt-list" id="ntList"></div>
+      <button class="ghostbtn" data-route="tsume">道場にもどる</button>
+    </section>
+    <section class="view" id="vNoteCard">
+      <div class="lhead"><button class="x" id="ncBack" aria-label="ノートにもどる">×</button><div class="hud" id="ncHud"></div><div class="nc-q"><button class="chip" id="ncPrevQ">‹ 前</button><button class="chip" id="ncNextQ">次 ›</button></div></div>
+      <div class="tip" id="ncTip"></div>
+      <div id="ncBoard"></div>
+      <div class="rv-nav"><button id="ncPrev" aria-label="1手もどす">◀</button><div id="ncInfo"></div><button id="ncNext" aria-label="1手すすめる">▶</button></div>
+      <div class="lactions"><button class="ghostbtn" id="ncPlay">手順を再生</button><button class="cta" id="ncTry">解いてみる</button></div>
     </section>
 
     <!-- 詰将棋プレイ -->
@@ -176,7 +201,7 @@
 </div>
 
 <!-- 下から出る答え合わせ -->
-<div class="sheet" id="sheet"><div class="sh-in"><div class="sh-t" id="shT"></div><div class="sh-d" id="shD"></div><button class="cta" id="shGo">つぎへ</button></div></div>
+<div class="sheet" id="sheet"><div class="sh-in"><div class="sh-t" id="shT"></div><div class="sh-d" id="shD"></div><div class="sh-btns"><button class="ghostbtn" id="shAlt" style="display:none">もう一度見る</button><button class="cta" id="shGo">つぎへ</button></div></div></div>
 <!-- 汎用モーダル -->
 <div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
 <div class="promo" id="promo"><div class="pbox"><div class="pq">成りますか？</div><div class="pbtns"><button class="r" id="pYes"></button><button id="pNo"></button></div></div></div>

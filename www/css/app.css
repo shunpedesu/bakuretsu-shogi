@@ -191,6 +191,26 @@ body.focus .ranks span{padding-left:2px}
 .sh-t{font-size:22px;font-weight:900;margin-bottom:4px}
 .sheet.ok .sh-t{color:#2f7a3a}.sheet.ng .sh-t{color:var(--shu)}
 .sh-d{font-size:15px;line-height:1.6;margin-bottom:12px}
+.sh-d small{color:var(--muted);font-size:12px}
+.sh-btns{display:flex;gap:10px}.sh-btns .cta{flex:1}
+.tip em{font-style:normal;color:var(--shu);font-weight:900}
+
+/* まちがいノート */
+.nt-filter{display:flex;flex-wrap:wrap;gap:6px}
+.chip.on{background:var(--ink);color:var(--paper)}
+.nt-list{display:flex;flex-direction:column;gap:10px}
+.nt-item{display:flex;gap:12px;align-items:center;border:2.5px solid var(--ink);background:var(--paper);padding:8px 10px;text-align:left;box-shadow:3px 3px 0 var(--sh);color:var(--ink)}
+.nt-mini{flex:none;display:grid;grid-template-columns:repeat(9,10px);grid-auto-rows:10px;background:var(--board);border:1.5px solid var(--ink);padding:1px}
+.nt-mini i{font-style:normal;font-size:8px;line-height:10px;text-align:center;font-weight:700;color:var(--ink);font-family:serif}
+.nt-mini i.g{transform:rotate(180deg)}
+.nt-tx{min-width:0}
+.nt-tx .t{font-weight:900;font-size:16px}
+.nt-tx .d{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.5}
+.nt-item .c{margin-left:auto;font-weight:900;color:var(--shu);font-size:13px;white-space:nowrap}
+.nc-q{display:flex;gap:6px;margin-left:auto}
+#vNote .logo{font-size:clamp(36px,11vw,54px)}
+.tip b{flex:none}
+#ncInfo small{color:var(--muted)}
 
 /* 対局 */
 .levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -354,6 +374,15 @@ body.fire .tt-start{background:linear-gradient(180deg,#ff7a1f,#e8300f);color:#ff
 .wk-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;font-size:13px}
 .wk-h>b{font-size:15px}.wk-h span{color:var(--muted)}.wk-h span b{color:var(--ink);font-size:15px}
 .wk-h em{font-style:normal;color:var(--shu);font-weight:900}
+/* ここまで来た */
+.came{border:2.5px solid var(--ink);background:var(--paper);padding:10px 12px;box-shadow:3px 3px 0 var(--sh)}
+.came-g{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.came-g b{display:block;font-size:24px;font-weight:900;line-height:1.15}
+.came-g b small{font-size:12px;margin-left:1px}
+.came-g span{font-size:11px;color:var(--muted)}
+.came-road{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;font-weight:700;white-space:nowrap}
+.came-road i{flex:1;height:8px;border:1.5px solid var(--ink);background:var(--tone)}
+.came-road i b{display:block;height:100%;background:var(--shu)}
 .wk-d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .wk-d i{font-style:normal;display:flex;flex-direction:column;align-items:center;gap:3px}
 .wk-d i b{font-size:11px;color:var(--muted)}
@@ -417,6 +446,26 @@ html.fire{background:#160a05}
 .prem-badge{display:inline-block;background:var(--shu);color:#fff;font-size:11px;font-weight:900;padding:3px 10px;letter-spacing:.06em}
 .prem-ul{text-align:left;font-size:14px;padding-left:1.3em;margin:8px 0}
 .prem-ul li{margin:4px 0}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:left;margin:8px 0}
+.plan{border:2.5px solid var(--ink);padding:8px 8px 6px;background:var(--paper)}
+.plan.best{border-color:var(--shu);box-shadow:3px 3px 0 var(--shu)}
+.plan .pn{font-weight:900;font-size:17px;line-height:1.2}.plan .pn small{font-size:11px;margin-left:2px}
+.plan .pn em{display:block;font-style:normal;font-size:10px;color:var(--shu)}
+.plan .pp{font-size:12px;margin:2px 0 4px}.plan .pp b{font-size:24px;margin:0 1px}
+.plan.best .pp b{color:var(--shu)}
+.plan ul{margin:0;padding-left:1.1em;font-size:12px;line-height:1.5}
+.plan li.no{color:var(--muted)}
+.plan-free{font-size:12px;color:var(--muted);margin:4px 0}
+/* ★の見かた（初段への道） */
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border:2px dashed var(--line);background:var(--paper);padding:7px 10px;margin-bottom:10px;font-size:12px}
+.legend>b{width:100%;font-size:13px}
+.legend i{font-style:normal;color:var(--gold);margin-right:3px;letter-spacing:1px}
+.legend small{width:100%;color:var(--muted);font-size:11px}
+.dtag{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:700;color:var(--muted)}
+.dtag em{font-style:normal;padding:0 5px;border:1.5px solid currentColor;line-height:1.5}
+.dtag em.ok{color:var(--shu)}.dtag em.pre{color:var(--ink)}
+.btn.red .dtag{color:rgba(255,252,245,.75)}.btn.red .dtag em{color:var(--paper)}
+.learned{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;padding:0 5px;border:1.5px solid var(--shu);color:var(--shu);vertical-align:middle}
 .ghostbtn.sm{font-size:12px;padding:4px 12px;margin-left:8px}
 .dleft{display:inline-block;font-size:11px;color:var(--muted);margin-left:4px}
 body.fire .daily-quota{color:#8a7a60}body.fire .daily-quota b{color:#ede4cd}

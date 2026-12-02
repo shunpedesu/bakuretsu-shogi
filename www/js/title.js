@@ -24,7 +24,7 @@
     try { FX.initAudio(); FX.sfx('start'); } catch (e) { }
     crew.querySelectorAll('.tt-c').forEach(c => c.classList.add('go'));
     const r = document.getElementById('ttStart').getBoundingClientRect();
-    try { if (!reduce) FX.boom(r.left + r.width / 2, r.top + r.height / 2, 2, '開戦！'); } catch (e) { }
+    try { if (!reduce) { FX.boom(r.left + r.width / 2, r.top + r.height / 2, 2); FX.stamp('レッツばくしょう！', Math.floor(Math.min(innerWidth * .92, 520) / 9.6), -6, 1000); } } catch (e) { }
     setTimeout(() => { el.classList.add('out'); document.body.classList.remove('titling'); }, reduce ? 0 : 650);
     setTimeout(() => { el.remove(); if (window.__app && __app.onboard) __app.onboard(); }, reduce ? 50 : 1100);
   }
