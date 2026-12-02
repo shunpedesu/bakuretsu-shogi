@@ -34,6 +34,7 @@ workflows:
         script: cd ios-wrapper/ios/App && xcode-project build-ipa --workspace "App.xcworkspace" --scheme "App"
     artifacts:
       - ios-wrapper/ios/App/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
         auth: integration
