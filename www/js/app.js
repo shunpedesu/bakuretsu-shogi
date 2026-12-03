@@ -164,6 +164,29 @@
     $('#streakN').textContent = save.streak.n;
     $('#streakChip').classList.toggle('lit', save.streak.last === dayKey());
   }
+  /* 昇級のしかた：今の級の関所を全部こえて、最後の昇級戦に勝つと1つ上がる */
+  function rankInfo() {
+    const r = Math.min(save.rank, ROAD.length - 1), u = ROAD[r];
+    if (save.rank >= 15) return { r: save.rank, done: true, left: 0, total: u.nodes.length, cleared: u.nodes.length, boss: null };
+    const plain = u.nodes.filter(n => n.type !== 'boss'), boss = u.nodes.find(n => n.type === 'boss');
+    const cleared = u.nodes.filter(n => save.road[n.id]).length, left = plain.filter(n => !save.road[n.id]).length;
+    return { r: save.rank, done: false, left, total: u.nodes.length, cleared, boss, unit: u };
+  }
+  function rankNext(I) { return I.done ? '初段到達！' : I.left ? RANKS[I.r + 1] + 'まで：関所あと' + I.left + 'つ → 昇級戦' : RANKS[I.r + 1] + 'まで：あとは昇級戦に勝つだけ！'; }
+  function rankLineUI() {
+    const el = $('#rankLine'); if (!el) return; const I = rankInfo();
+    el.innerHTML = '<span class="rl-top"><small>いまの級</small><b>' + RANKS[I.r] + '</b><span>' + rankNext(I) + '</span><em>?</em></span><i><b style="width:' + Math.round(I.cleared / I.total * 100) + '%"></b></i>';
+  }
+  async function rankHelp() {
+    FX.sfx('tap'); const I = rankInfo();
+    const v = await modal('<div class="kaya">' + Art.kaya('calm') + '</div><h3>いまは ' + RANKS[I.r] + '</h3><p><b>' + rankNext(I) + '</b></p>'
+      + '<ol class="rank-how"><li>「初段への道」で、今の級の<b>関所</b>をこえる</li><li>最後の<b>昇級戦</b>（駒の精との対局）に勝つ</li><li>1つ上の級に昇級！</li></ol>'
+      + '<p style="font-size:13px">AI対局や道場では級は変わらん。<br>もう強いと思ったら、<b>実力判定テスト</b>で先の級へ進めるぞ。</p>'
+      + '<div class="row2"><button class="cta" data-v="road">初段への道へ</button><button class="ghostbtn" data-v="place">実力判定テスト</button><button class="ghostbtn" data-close>閉じる</button></div>');
+    if (v === 'road') route('road'); else if (v === 'place') runPlacement();
+  }
+  $('#rankChip').onclick = rankHelp;
+  $('#rankLine').onclick = rankHelp;
   function markToday(step) {
     const t = dayKey();
     if (save.today.date !== t) planToday();
@@ -197,7 +220,7 @@
     if (!st.days && !cleared) { el.style.display = 'none'; return; } el.style.display = '';
     const c = (n, u, l) => '<span>' + l + ' <b>' + n.toLocaleString() + '</b>' + u + '</span>';
     el.innerHTML = '<div class="came-l">' + c(st.days, '日', '稽古') + c(st.solved, '問', '解いた') + c(st.games, '局', '対局') + c(st.grad, '問', '卒業') + '</div>'
-      + '<div class="came-road"><span>初段への道</span><i><b style="width:' + Math.round(cleared / total * 100) + '%"></b></i><span>' + cleared + ' / ' + total + '</span></div>';
+      + '<div class="came-road2">初段への道 ' + cleared + ' / ' + total + ' 関所</div>';
   }
 
 
@@ -256,7 +279,7 @@
     const say = first ? SAY.first : allDone ? SAY.done : save.streak.last === yesterday() && save.streak.n > 1 ? SAY.streak(save.streak.n) : save.streak.last && save.streak.last < yesterday() ? SAY.gap : SAY.back;
     $('#kayaSay').textContent = save.flash === 'guard' ? 'お守りが連続記録を守ってくれたぞ。今日も一手ずつじゃ。' : save.flash === 'gotguard' ? save.streak.n + '日連続のごほうびに、お守りを1つ授けよう。1日休んでも記録を守ってくれる。' : savable() ? '昨日は休んだな。じゃが、お守りがある。今日稽古すれば連続記録は守られるぞ。' : say;
     if (save.flash) { delete save.flash; persist(); }
-    weekUI(); cameUI();
+    cameUI(); rankLineUI();
     $('#kayaHome').innerHTML = Art.kaya(allDone ? 'happy' : 'calm');
     const total = ALLN.length, cleared = ALLN.filter(n => save.road[n.id]).length;
   }
@@ -964,6 +987,7 @@
     { id: 'hr', name: '飛車落ち', sub: '飛車なし', lv: 8, sfen: 'lnsgkgsnl/7b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1' }];
   function setupUI() {
     topUI(); const el = $('#levelList'); el.innerHTML = '';
+    $('#matchRankNote').innerHTML = 'あなたは今 <b>' + RANKS[save.rank] + '</b>。ここで勝っても級は変わらない（級は「初段への道」の昇級戦で上がる）。<button class="linkbtn" id="matchRankHelp" type="button">昇級のしかた ›</button>'; $('#matchRankHelp').onclick = rankHelp;
     const hc = setupMode === 'hc';
     $$('#modeSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === setupMode); b.onclick = () => { setupMode = b.dataset.v; FX.sfx('tap'); setupUI(); }; });
     $('#hcLead').hidden = !hc; $('#sideHead').hidden = hc; $('#sideSeg').hidden = hc;
@@ -1107,7 +1131,7 @@
     R.o.onEnd && R.o.onEnd(win);
     const rate = mine.length ? Math.round((cnt('best') + cnt('good')) / mine.length * 100) : 0;
     const head = win ? (why === '投了' ? '相手が投了！' : '勝ち！') : win === false ? (why === '投了' ? '投了' : '負け…') : '引き分け';
-    const v = await modal('<div class="kaya">' + Art.kaya(win ? 'happy' : 'calm') + '</div><h3>' + head + '</h3><p>' + R.hist.length + '手　好手率 <b>' + rate + '%</b><br>最善手 ' + cnt('best') + '・好手 ' + cnt('good') + '・悪手 ' + cnt('bad') + '</p>' + (win === false && (save.loss[lvl] || 0) >= 2 ? '<p style="font-size:13px">次の対局では、駒の精が少しだけ手加減してくれるかも。</p>' : '') + '<div class="row2"><button class="cta" data-v="review">振り返る</button><button class="ghostbtn" data-v="again">もう一局</button><button class="ghostbtn" data-v="home">' + (R.o.boss ? '道にもどる' : 'ホームへ') + '</button></div>');
+    const v = await modal('<div class="kaya">' + Art.kaya(win ? 'happy' : 'calm') + '</div><h3>' + head + '</h3><p>' + R.hist.length + '手　好手率 <b>' + rate + '%</b><br>最善手 ' + cnt('best') + '・好手 ' + cnt('good') + '・悪手 ' + cnt('bad') + '</p>' + (win && !R.o.boss && !R.o.hc && lvl > save.rank ? '<p style="font-size:13px">' + RANKS[lvl] + 'の駒の精に勝った！ ただ、ここでは級は変わらんぞ。<br>級は「初段への道」の昇級戦で上がる。もう強いと思ったら、設定の<b>実力判定テスト</b>で先の級へ進めるぞ。</p>' : '') + (win === false && (save.loss[lk] || 0) >= 2 ? '<p style="font-size:13px">次の対局では、駒の精が少しだけ手加減してくれるかも。</p>' : '') + '<div class="row2"><button class="cta" data-v="review">振り返る</button><button class="ghostbtn" data-v="again">もう一局</button><button class="ghostbtn" data-v="home">' + (R.o.boss ? '道にもどる' : 'ホームへ') + '</button></div>');
     if (rankUp) await rankUpShow();
     if (v === 'review') return reviewUI(R);
     if (v === 'again') return startMatch(Object.assign({}, R.o, { side: null }));

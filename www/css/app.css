@@ -67,6 +67,7 @@ body.focus .ranks span{padding-left:2px}
 /* ヘッダー */
 #top{display:flex;align-items:center;gap:8px;padding:8px 12px 4px}
 .rankchip{display:flex;flex-direction:column;align-items:flex-start;border:2.5px solid var(--ink);padding:3px 10px 5px;background:var(--paper);box-shadow:2px 2px 0 var(--sh)}
+.rankchip small{font-size:9px;font-weight:700;color:var(--muted);line-height:1;font-family:system-ui}
 .rankchip span{font-weight:900;font-size:17px;line-height:1.1}
 .rankchip i{display:block;width:62px;height:5px;border:1.5px solid var(--ink);margin-top:2px}
 .rankchip i b{display:block;height:100%;background:var(--shu);width:0;transition:width .6s}
@@ -177,8 +178,8 @@ body.focus .ranks span{padding-left:2px}
 .cell.m-ans{background:rgba(207,42,31,.28);outline:3px solid var(--shu);outline-offset:-3px}
 .cell.m-q{background:rgba(207,42,31,.18);outline:3px solid var(--shu);outline-offset:-3px;animation:qb .8s infinite alternate}
 @keyframes qb{to{outline-color:transparent}}
-.koma{position:absolute;inset:3% 4%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--sq)*.58);line-height:1;background:var(--koma);clip-path:polygon(50% 0,86% 16%,100% 100%,0 100%,14% 16%);padding-top:12%;transition:transform .12s;z-index:2;color:#15130f}
-.koma::after{content:"";position:absolute;inset:0;clip-path:inherit;box-shadow:inset 0 0 0 1.5px #15130f;pointer-events:none}
+.koma{position:absolute;inset:1% 2%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--sq)*.68);line-height:1;background:var(--koma);clip-path:polygon(50% 0,86% 16%,100% 100%,0 100%,14% 16%);padding-top:9%;transition:transform .12s;z-index:2;color:#15130f}
+.koma::after{content:"";position:absolute;inset:0;clip-path:inherit;box-shadow:inset 0 0 0 2px #15130f;pointer-events:none}
 .koma.go{transform:rotate(180deg)}
 .koma.pr{color:var(--shu)}
 .koma.ou{background:#ecd39a}
@@ -626,7 +627,7 @@ body[data-board-style="neon"] .nt-mini i{color:#6fdcff}
 body[data-koma-font="fude"] .koma,body[data-koma-font="fude"] .skin-preview i,.koma-font.fude .kf-sample{font-family:"KomaFude",serif;font-weight:900}
 body[data-koma-font="futo"] .koma,body[data-koma-font="futo"] .skin-preview i,.koma-font.futo .kf-sample{font-family:"KomaFuto",sans-serif;font-weight:400}
 body[data-koma-font="maru"] .koma,body[data-koma-font="maru"] .skin-preview i,.koma-font.maru .kf-sample{font-family:"KomaMaru",sans-serif;font-weight:400}
-body[data-koma-font="futo"] .koma{font-size:calc(var(--sq)*.54)}
+body[data-koma-font="futo"] .koma{font-size:calc(var(--sq)*.62)}
 /* 設定の選択ボタン */
 .koma-fonts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .koma-font{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 3px 0 var(--line)}
@@ -640,3 +641,30 @@ body[data-koma-font="futo"] .koma{font-size:calc(var(--sq)*.54)}
 body[data-board-style="neon"][data-koma-font="futo"] .koma{text-shadow:0 0 2px #21e6ff}
 body[data-board-style="neon"][data-koma-font="futo"] .koma.go{text-shadow:0 0 2px #ff3fd2}
 body[data-board-style="neon"][data-koma-font="futo"] .koma.pr{text-shadow:0 0 2px #ffb800}
+
+/* ===== 見やすさの調整（2026-12-03）：輪郭と文字をはっきり ===== */
+/* 桜：駒と盤の色が近くて輪郭が消えていた → 駒を白く、輪郭と文字を濃く */
+body[data-board-style="cute"] .board{background:#fbe3ea}
+body[data-board-style="cute"] .koma{background:linear-gradient(160deg,#ffffff,#fff1f5);color:#2a1620;filter:drop-shadow(1px 2px 0 #c07791)}
+body[data-board-style="cute"] .koma::after{box-shadow:inset 0 0 0 2px #7d3551}
+/* ネオン：光のにじみで文字の形がぼけていた → にじみを弱め、文字は白くくっきり、駒の地を少し明るく */
+body[data-board-style="neon"] .koma{background:linear-gradient(160deg,#3a3178,#221a52);color:#fff;text-shadow:0 0 2px #21e6ff;filter:drop-shadow(0 0 2px rgba(33,230,255,.55));font-weight:900}
+body[data-board-style="neon"] .koma::after{box-shadow:inset 0 0 0 2px #21e6ff}
+body[data-board-style="neon"] .koma.go{color:#fff;text-shadow:0 0 2px #ff3fd2;filter:drop-shadow(0 0 2px rgba(255,63,210,.55))}
+body[data-board-style="neon"] .koma.go::after{box-shadow:inset 0 0 0 2px #ff3fd2}
+body[data-board-style="neon"] .koma.pr{color:#fff36b;text-shadow:0 0 3px #ffb800}
+/* 盤を少しでも大きく：対局中は左右の余白を詰める */
+body.focus main{padding-left:1px;padding-right:1px}
+/* いまの級（ホーム） */
+.rank-line{display:block;width:100%;text-align:left;color:var(--ink);padding:0 0 8px}
+.rl-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rl-top small{font-size:11px;color:var(--muted);font-weight:700}
+.rl-top b{font-size:22px;font-weight:900}
+.rl-top span{flex:1;font-size:12px;font-weight:700;min-width:0}
+.rl-top em{font-style:normal;width:20px;height:20px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:900}
+.rank-line i{display:block;height:8px;border:1.5px solid var(--ink);background:var(--tone);margin-top:6px}
+.rank-line i b{display:block;height:100%;background:var(--shu)}
+.came-road2{font-size:11px;color:var(--muted);margin-top:4px;text-align:right}
+.rank-how{text-align:left;font-size:14px;line-height:1.7;margin:6px 0;padding-left:1.4em}
+.rank-note{font-size:13px;line-height:1.6;margin:0;border-left:3px solid var(--shu);padding-left:8px}
+.linkbtn{color:var(--shu);font-weight:700;text-decoration:underline;margin-left:4px}

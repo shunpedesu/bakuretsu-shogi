@@ -25,7 +25,7 @@
 </div>
 <div id="app">
   <header id="top">
-    <button class="rankchip" id="rankChip" data-route="road" aria-label="いまの級位"><span id="rankName">15級</span><i id="rankBar"><b></b></i></button>
+    <button class="rankchip" id="rankChip" type="button" aria-label="いまの級と昇級のしかた"><small>いまの級</small><span id="rankName">15級</span><i id="rankBar"><b></b></i></button>
     <div class="ttl" id="viewTitle"></div>
     <button class="streak" id="streakChip" data-route="home" aria-label="連続日数"><span class="fire">炎</span><b id="streakN">0</b></button>
     <button class="gear" data-route="settings" aria-label="設定">設</button>
@@ -46,7 +46,7 @@
         <div class="quick-more"><button class="ghostbtn sm" id="resumeLesson" hidden>保存した稽古のつづき</button><button class="ghostbtn sm" id="adventureReplay" hidden>ふーと60秒冒険</button></div>
         <p id="quickMemory" hidden></p><p id="tomorrowStory" hidden></p>
       </div>
-      <div class="rec-card"><div class="week" id="week"></div><div class="came" id="came"></div></div>
+      <div class="rec-card"><button class="rank-line" id="rankLine" type="button"></button><div class="came" id="came"></div></div>
     </section>
 
     <section class="view" id="vJourney">
@@ -78,6 +78,7 @@
     <section class="view" id="vMatchSetup">
       <div class="logo">AI<b>対局</b></div>
       <p class="lead"><b>AIと一局。</b>一手ごとにエンジンが評価し、好手ほど決め技が派手に決まる。</p>
+      <p class="rank-note" id="matchRankNote"></p>
       <div class="seg" id="modeSeg"><button data-v="hira" class="on">平手</button><button data-v="hc">駒落ち</button></div>
       <p class="lead hc-lead" id="hcLead" hidden><b>駒落ち：</b>相手（上手）が駒を減らして指す、昔からの入門のしかた。相手が先に指す。勝てたら、落とす駒を減らしていこう。</p>
       <div class="sec-h" id="levelHead">相手の強さ</div>
