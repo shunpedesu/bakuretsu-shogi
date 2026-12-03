@@ -9,7 +9,10 @@
   const STY = {
     cool: { bpm: 126, root: 164.81, scale: [0, 1, 5, 7, 8], name: 'かっこいい' },
     calm: { bpm: 58, root: 146.83, scale: [0, 1, 5, 7, 8], name: 'のんびり' },
-    hype: { bpm: 150, root: 146.83, scale: [0, 2, 5, 7, 9], name: 'ドーパミン' }
+    hype: { bpm: 150, root: 146.83, scale: [0, 2, 5, 7, 9], name: 'ドーパミン' },
+    /* ゆっくりの2曲（ふだんは audio/bgm_engawa.mp3・bgm_tsukimi.mp3 を流す。ファイルがないときだけ合成） */
+    engawa: { bpm: 44, root: 146.83, scale: [0, 2, 5, 7, 9], name: 'ゆったり' },
+    tsukimi: { bpm: 40, root: 146.83, scale: [0, 1, 5, 7, 8], name: 'しずか' }
   };
   let seed = 1; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
   const fq = (st, deg, oct) => { const sc = st.scale, n = Math.floor(deg / 5), i = ((deg % 5) + 5) % 5; return st.root * Math.pow(2, (sc[i] + 12 * n) / 12 + (oct || 0)); };
@@ -101,6 +104,7 @@
       if (B === 7 && s === 8) { const n = noise(), f = ctx.createBiquadFilter(), g = ctx.createGain(); f.type = 'bandpass'; f.Q.value = 2; f.frequency.setValueAtTime(400, t); f.frequency.exponentialRampToValueAtTime(5000, t + sp * 8); n.connect(f); f.connect(g); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + sp * 8); g.connect(out); n.start(t); n.stop(t + sp * 8.2); }
     }
   };
+  SONG.engawa = SONG.tsukimi = (t, s, bar, st, sp) => SONG.calm(t, s, bar, st, sp);
   function tick() {
     const st = STY[style]; if (!st) return;
     const sp = 60 / st.bpm / 4;
@@ -118,7 +122,7 @@
     if (style !== s) return;
     if (f) { fileEl = new Audio(f); fileEl.loop = true; fileEl.volume = vol; fileEl.play().catch(() => { }); return; }
     if (!ensure()) return; if (ctx.state === 'suspended') ctx.resume();
-    seed = { cool: 11, calm: 23, hype: 37 }[s]; mel.deg = 7; step = 0; nextT = ctx.currentTime + 0.1;
+    seed = { cool: 11, calm: 23, hype: 37, engawa: 41, tsukimi: 53 }[s] || 7; mel.deg = 7; step = 0; nextT = ctx.currentTime + 0.1;
     out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setValueAtTime(0.0001, ctx.currentTime); out.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 1.2);
     timer = setInterval(tick, 60); tick();
   }

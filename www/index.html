@@ -91,7 +91,7 @@
 
     <!-- 対局 -->
     <section class="view" id="vMatch">
-      <div class="pbar opp"><div class="av" id="oppAv"></div><div class="nm"><b id="oppName">AI</b><div class="meter" title="形勢"><i id="evalBar"></i></div><span id="oppState"></span></div><div class="hslot" id="oppHand"></div></div>
+      <div class="pbar opp"><div class="av" id="oppAv"></div><div class="nm"><b id="oppName">AI</b><div class="meter" title="形勢"><i id="evalBar"></i></div><span id="oppState"></span></div><div class="hslot" id="oppHand"></div><div class="qtg"><button id="tSound" type="button" aria-label="音のオン・オフ"><b>音</b><small>ON</small></button><button id="tFx" type="button" aria-label="揺れ・爆発などの演出のオン・オフ"><b>演出</b><small>ON</small></button></div></div>
       <div id="matchBoard"></div>
       <div class="pbar me"><div class="hslot" id="meHand"></div><span class="sr" id="meState" aria-live="polite"></span><div class="mtools"><button id="bHint">ヒント<i id="hintN">3</i></button><button id="bUndo">待った</button><button id="bResign">投了</button></div></div>
       <div class="kifu" id="kifuLine"></div>
@@ -195,9 +195,9 @@
         <label class="set"><span>効果音</span><input type="checkbox" id="setSound"></label>
         <label class="set"><span>悪手・疑問手を知らせる<small>オフでも振り返りでは見られます</small></span><input type="checkbox" id="setJudge"></label>
         <label class="set"><span>ふりがな<small>将棋のことばや むずかしい漢字に読みをつける</small></span><input type="checkbox" id="setFuri"></label>
-        <label class="set"><span>プレイ中のBGM<small>選ぶと少し試し聴きできる</small></span><select id="setBgm"><option value="cool">かっこいい「死闘」</option><option value="calm">じっくり「布陣」</option><option value="hype">ドーパミン「必殺」</option><option value="off">なし</option></select></label>
+        <label class="set"><span>プレイ中のBGM<small>選ぶと少し試し聴きできる</small></span><select id="setBgm"><option value="engawa">ゆったり「縁側」</option><option value="tsukimi">しずか「月見」</option><option value="calm">じっくり「布陣」</option><option value="cool">かっこいい「死闘」</option><option value="hype">ドーパミン「必殺」</option><option value="off">なし</option></select></label>
         <label class="set"><span>文字を大きく<small>ボタンや説明の文字を1割大きく（盤の大きさは変わらない）</small></span><input type="checkbox" id="setBig"></label>
-        <label class="set"><span>演出をひかえめにする</span><input type="checkbox" id="setCalm"></label>
+        <label class="set"><span>演出をひかえめにする<small>揺れ・フラッシュ・爆発・カットインを止める（対局画面の「演出」ボタンと同じ）</small></span><input type="checkbox" id="setCalm"></label>
         <label class="set"><span>毎日の稽古のお知らせ<small id="notifyNote">決まった時間にカヤじいが声をかける</small></span><input type="checkbox" id="setNotify"></label>
         <label class="set" id="ntimeRow"><span>お知らせの時間</span><select id="setNtime"><option>07:00</option><option>12:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label>
         <button class="set setbtn" id="setPlace"><span>実力判定テスト<small>強くなったら受け直して、先の級へ進める</small></span><b>›</b></button>
@@ -228,6 +228,7 @@
 <div class="promo" id="promo"><div class="pbox"><div class="pq">成りますか？</div><div class="pbtns"><button class="r" id="pYes"></button><button id="pNo"></button></div></div></div>
 <div class="flash" id="flash"></div>
 
+<script src="js/wbr.js"></script>
 <script src="js/shogi.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/board.js"></script>

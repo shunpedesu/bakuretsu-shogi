@@ -59,7 +59,7 @@
       const val = pos.b[sq];
       c.setAttribute('aria-label', (9 - sq % 9) + '筋' + (((sq / 9) | 0) + 1) + '段 ' + (val ? ((val > 0 ? 0 : 1) === v ? '自分の' : '相手の') + S.NAME[Math.abs(val)] : '空きマス'));
       if (val) { const k = komaEl(val, v); if (st.sel && st.sel.from === sq) k.classList.add('sel'); if (st.arrive === sq) k.classList.add('arrive'); c.appendChild(shadowOf(k)); c.appendChild(k); }
-      if (st.last && st.last.includes(sq)) c.classList.add('last');
+      if (st.last && st.last.includes(sq)) { c.classList.add('last', sq === st.last[0] ? 'lto' : 'lfrom'); if (st.lastOpp) c.classList.add('lopp'); }
       if (st.marks && st.marks[sq]) c.classList.add('m-' + st.marks[sq]);
     }
     if (st.targets) for (const sq of st.targets) { const c = this.cellOf(sq); c.classList.add('tg'); if (pos.b[sq]) c.classList.add('cap'); }
@@ -88,14 +88,14 @@
   Board.prototype.xy = function (sq) { const i = this.viewer === 0 ? sq : 80 - sq; return { x: (i % 9) * 10 + 5, y: ((i / 9) | 0) * 10 + 5 }; };
   Board.prototype.drawArrows = function (list) {
     const ns = 'http://www.w3.org/2000/svg';
-    this.svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf2a1f"/></marker></defs>';
+    this.svg.innerHTML = '<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cf2a1f"/></marker><marker id="aho" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#f07818"/></marker></defs>';
     for (const a of list) {
       const b = this.xy(a.to);
-      if (a.from == null || a.from < 0) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', b.x); c.setAttribute('cy', b.y); c.setAttribute('r', 4.2); c.setAttribute('class', 'adrop'); this.svg.appendChild(c); continue; }
+      if (a.from == null || a.from < 0) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', b.x); c.setAttribute('cy', b.y); c.setAttribute('r', 4.2); c.setAttribute('class', 'adrop' + (a.cls ? ' ' + a.cls : '')); this.svg.appendChild(c); continue; }
       const f = this.xy(a.from), l = document.createElementNS(ns, 'line');
       const dx = b.x - f.x, dy = b.y - f.y, L = Math.hypot(dx, dy) || 1;
       l.setAttribute('x1', f.x); l.setAttribute('y1', f.y); l.setAttribute('x2', b.x - dx / L * 2.2); l.setAttribute('y2', b.y - dy / L * 2.2);
-      l.setAttribute('class', 'arrow'); l.setAttribute('marker-end', 'url(#ah)'); this.svg.appendChild(l);
+      l.setAttribute('class', 'arrow' + (a.cls ? ' ' + a.cls : '')); l.setAttribute('marker-end', a.cls === 'opp' ? 'url(#aho)' : 'url(#ah)'); this.svg.appendChild(l);
     }
   };
   /* 成る／成らないの選択 */

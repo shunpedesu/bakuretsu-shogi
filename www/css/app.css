@@ -753,4 +753,29 @@ body.fire .btn.red{color:#fff}
 /* 文字を大きく（設定）：盤のない画面・お知らせ・答え合わせを1割大きく。盤のある画面は盤の大きさを優先 */
 body.bigtext:not(.focus) main,body.bigtext #mbox,body.bigtext .sh-in{zoom:1.1}
 body.bigtext.focus .tip,body.bigtext.focus .prompt,body.bigtext.focus .lhead,body.bigtext.focus .lactions{zoom:1.1}
+/* ===== 対局画面の「音」「演出」ボタン ===== */
+.qtg{display:flex;gap:4px;flex:none}
+.qtg button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:40px;min-height:40px;border:2px solid var(--ink);background:var(--card);line-height:1.05;padding:2px 0}
+.qtg button b{font-size:12px}.qtg button small{font-size:9px;font-weight:900;color:var(--shu);font-family:system-ui}
+.qtg button.off{opacity:.55;background:var(--tone)}
+.qtg button.off small{color:var(--muted)}
+.qtg button.off b{text-decoration:line-through}
+/* ===== 直前の手：相手が指した手は、オレンジのマス・太い枠の点滅・矢印で ===== */
+.cell.last.lto{background:rgba(207,42,31,.2)}
+.cell.lopp.lto{background:rgba(255,150,20,.42);box-shadow:inset 0 0 0 3px #f07818;z-index:3;animation:lastPulse .7s ease-out 3}
+.cell.lopp.lfrom{background:rgba(255,150,20,.16);box-shadow:inset 0 0 0 2px rgba(240,120,24,.75)}
+@keyframes lastPulse{0%{box-shadow:inset 0 0 0 3px #f07818,0 0 0 0 rgba(240,120,24,.85)}100%{box-shadow:inset 0 0 0 3px #f07818,0 0 0 12px rgba(240,120,24,0)}}
+.arrow.opp{stroke:#f07818;stroke-width:2;opacity:.75;stroke-dasharray:3 1.6}
+.adrop.opp{stroke:#f07818;stroke-width:1.8}
+body[data-board-style="neon"] .cell.lopp.lto{background:rgba(255,200,40,.32);box-shadow:inset 0 0 0 3px #ffd23f}
+.lastmv{color:#d9600a;font-size:14px}
+body.fire .lastmv{color:#ffc03a}
+/* カットインの名前：セリフの下に名札で */
+.cutin-t small.who{display:table;margin:6px 0 0;padding:1px 8px;border:2px solid var(--ink);background:var(--card);font-size:12px;color:var(--ink);text-shadow:none;letter-spacing:.05em}
+body.fire .cutin-t small.who{color:#ffeccc;border-color:#ffc03a}
+/* ===== 日本語の改行：文節の切れ目（wbr.js が入れる印）でだけ改行する ===== */
+body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
+p,.lead,.bubble,.sh-d,.tip span,.d,.nt-tx .d,.quick-row small,.rank-note,#mbox p,.toast{text-wrap:pretty}
+h3,.sh-t,.btn .t,.cutin-t,.today-h b{text-wrap:balance}
+.stamp{white-space:nowrap}
 

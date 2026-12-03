@@ -71,7 +71,7 @@
     const a = art(key, opt.frame == null ? 1 : opt.frame);
     const face = a || (() => { const s = document.createElement('div'); s.className = 'chr ph'; s.innerHTML = window.Art ? Art.spirit(0).replace(/>歩</, '>' + (window.Shogi ? Shogi.KANJI[key] || '' : '') + '<') : ''; return s; })();
     w.appendChild(face);
-    const t = document.createElement('div'); t.className = 'cutin-t'; t.innerHTML = '<small>' + c.name + '</small>' + (word || c.waza + '！'); w.appendChild(t);
+    const t = document.createElement('div'); t.className = 'cutin-t'; t.innerHTML = (word || c.waza + '！') + '<small class="who">' + c.name + '</small>'; /* 名前はセリフの下に名札で（上に置くと「王手」のふりがなに見えてしまう） */ w.appendChild(t);
     document.body.appendChild(w);
     /* 一瞬で消えないよう、入ってから約1秒は止まって見せる（全体1.3〜1.7秒）。
        緩急は区間ごとにかける（全体にかけると止まる区間が縮んで一瞬で消えてしまう） */

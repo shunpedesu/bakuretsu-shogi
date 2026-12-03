@@ -38,7 +38,9 @@
   function ring(x, y, r1, w, c, life, delay) { add({ k: 'ring', x, y, r0: 4, r1, w, c, life: life || 420, delay }); }
   function splat(x, y, n, sz, c) { for (let i = 0; i < n; i++) { const an = Math.random() * Math.PI * 2, v = (2 + Math.random() * 8) * sz; add({ k: 'drop', x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 2, s: (1.5 + Math.random() * 4) * sz, c: c || INK, life: 420 + Math.random() * 380 }); } }
   function shards(x, y, n, sz) { for (let i = 0; i < n; i++) { const an = Math.random() * Math.PI * 2, v = (4 + Math.random() * 9) * sz; add({ k: 'shard', x, y, vx: Math.cos(an) * v, vy: Math.sin(an) * v - 3, s: (8 + Math.random() * 12) * sz, rot: an, vr: (Math.random() - .5) * .5, c: Math.random() < .5 ? KOMA : INK, life: 600 + Math.random() * 400 }); } }
+  const calm = () => document.body.classList.contains('calm');
   function shake(mag, dur) {
+    if (calm()) return;
     if (reduce) mag *= .15; const el = document.getElementById('app'), t0 = performance.now();
     (function f(t) { const a = (t - t0) / dur; if (a >= 1) { el.style.transform = ''; return; } const m = mag * (1 - a); el.style.transform = 'translate(' + ((Math.random() * 2 - 1) * m).toFixed(1) + 'px,' + ((Math.random() * 2 - 1) * m).toFixed(1) + 'px)'; requestAnimationFrame(f); })(t0);
   }
@@ -47,13 +49,13 @@
     const k = [{ transform: 'translate(-50%,-50%) scale(3) rotate(' + rot + 'deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(.92) rotate(' + rot + 'deg)', opacity: 1, offset: .22 }, { transform: 'translate(-50%,-50%) scale(1) rotate(' + rot + 'deg)', opacity: 1, offset: .75 }, { transform: 'translate(-50%,-62%) scale(1.04) rotate(' + rot + 'deg)', opacity: 0 }];
     d.animate(reduce ? [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .8 }, { opacity: 0 }] : k, { duration: dur, easing: 'cubic-bezier(.2,.9,.3,1)' }).onfinish = () => d.remove();
   }
-  function flash(o) { if (reduce) return; const f = document.getElementById('flash'); if (f) f.animate([{ opacity: o }, { opacity: 0 }], { duration: 140 }); }
-  function confetti(n) { if (reduce) return; for (let i = 0; i < n; i++) add({ k: 'confetti', x: Math.random() * W, y: -20 - Math.random() * H * .3, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, s: 8 + Math.random() * 8, rot: Math.random() * 6, vr: (Math.random() - .5) * .3, c: [SHU, INK, KOMA, '#d9a520'][i % 4], life: 1800 + Math.random() * 1200 }); }
+  function flash(o) { if (reduce || calm()) return; const f = document.getElementById('flash'); if (f) f.animate([{ opacity: o }, { opacity: 0 }], { duration: 140 }); }
+  function confetti(n) { if (reduce || calm()) return; for (let i = 0; i < n; i++) add({ k: 'confetti', x: Math.random() * W, y: -20 - Math.random() * H * .3, vx: (Math.random() - .5) * 3, vy: 2 + Math.random() * 4, s: 8 + Math.random() * 8, rot: Math.random() * 6, vr: (Math.random() - .5) * .3, c: [SHU, INK, KOMA, '#d9a520'][i % 4], life: 1800 + Math.random() * 1200 }); }
 
   /* 爆発：lv 1〜6 で派手さが変わる */
   function boom(x, y, lv, word, cell) {
     lv = Math.max(1, Math.min(6, lv)); const big = Math.min(W, H);
-    if (reduce) { if (word) stamp(word, 60, -6, 700); return; }
+    if (reduce || calm()) { if (word) stamp(word, 54, -6, 700); return; }
     flash(.12 + lv * .04); shake(4 + lv * 3, 200 + lv * 40);
     focus(x, y, big * .08, big * .9, 30 + lv * 14, INK, 300 + lv * 40);
     star(x, y, (cell || 40) * (1 + lv * .25), PAPER, 380);
@@ -64,7 +66,7 @@
     if (lv >= 4) focus(W / 2, H * .42, big * .25, big * 1.2, 60, SHU, 380, 80);
     if (word) stamp(word, Math.round(50 + lv * 9), -8 + Math.random() * 10, 620 + lv * 50);
   }
-  function soft(x, y) { if (reduce) return; ring(x, y, 46, 4, INK, 360); splat(x, y, 6, .7); }
+  function soft(x, y) { if (reduce || calm()) return; ring(x, y, 46, 4, INK, 360); splat(x, y, 6, .7); }
 
   /* ---------- 音 ---------- */
   let AC = null, MAST = null, NB = null, on = true;

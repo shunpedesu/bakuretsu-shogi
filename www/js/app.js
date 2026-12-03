@@ -14,13 +14,15 @@
 
   /* ---------- 保存（正本：localStorage の shogi-path-v1） ---------- */
   const KEY = 'shogi-path-v1';
-  const DEF = () => ({ v: 1, rank: 0, road: {}, streak: { n: 0, last: '', guard: 0 }, days: [], onb: '', today: { date: '', plan: [], done: [] }, xp: 0, games: [], tsume: { ta: 0, fam: {}, san: 0, miss: [], mlog: {} }, plan: '', stats: { v: 0, days: 0, solved: 0, grad: 0, games: 0, wins: 0, since: '', last: '' }, settings: { sound: true, judge: false, calm: false, theme: 'sumi', boardStyle: 'clean', komaFont: 'std', notify: false, ntime: '20:00', bgm: 'cool', furi: false }, loss: {}, daily: { date: '', road: 0, drill: 0, match: 0 }, premium: false });
+  const DEF = () => ({ v: 1, rank: 0, road: {}, streak: { n: 0, last: '', guard: 0 }, days: [], onb: '', today: { date: '', plan: [], done: [] }, xp: 0, games: [], tsume: { ta: 0, fam: {}, san: 0, miss: [], mlog: {} }, plan: '', stats: { v: 0, days: 0, solved: 0, grad: 0, games: 0, wins: 0, since: '', last: '' }, settings: { sound: true, judge: false, calm: false, theme: 'sumi', boardStyle: 'clean', komaFont: 'std', notify: false, ntime: '20:00', bgm: 'engawa', furi: false }, loss: {}, daily: { date: '', road: 0, drill: 0, match: 0 }, premium: false });
   function merge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; } return a; }
   let save = DEF();
   try { const raw = localStorage.getItem(KEY); if (raw) save = merge(DEF(), JSON.parse(raw)); } catch (e) { try { localStorage.setItem(KEY + '-broken-' + Date.now(), localStorage.getItem(KEY) || ''); } catch (e2) { } }
   JourneyState.migrate(save);
   /* 「ここまで来た」の累計。前からのデータで分かる分は引き継ぐ */
   if (!save.stats.v) { const st = save.stats, ds = save.days || [], gs = save.games || []; st.v = 1; st.days = Math.max(st.days, ds.length); st.since = st.since || ds[0] || ''; st.last = st.last || ds[ds.length - 1] || ''; st.games = Math.max(st.games, gs.length); st.wins = Math.max(st.wins, gs.filter(g => g.win).length); }
+  /* BGM：ふだんの曲を、ゆっくりの「縁側」に（速い曲は選べば流れる）。前の既定値のままの人も一度だけ切りかえる */
+  if (!save.settings.bgm2) { if (!save.settings.bgm || save.settings.bgm === 'cool') save.settings.bgm = 'engawa'; save.settings.bgm2 = 1; }
   let saveWarned = false;
   function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { if (!saveWarned) { saveWarned = true; modal('<h3>保存できませんでした</h3><p>端末の空き容量を確認してください。今の進みぐあいは、このまま続けられます。</p><div class="row2"><button class="cta" data-close>閉じる</button></div>'); } } }
   const dayKey = d => { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
@@ -32,7 +34,8 @@
   /* 月額プラン：'' 無料 / muki ムキムキ（初段への道・道場が無制限） / kanpeki カンペキ（全部） */
   const PLANS = { muki: { name: 'ムキムキプラン', price: 500, free: ['road', 'drill'] }, kanpeki: { name: 'カンペキプラン', price: 700, free: ['road', 'drill', 'match'] } };
   if (save.premium && !save.plan) save.plan = 'kanpeki';
-  const planFree = type => !!(PLANS[save.plan] && PLANS[save.plan].free.includes(type));
+  /* テスターモード：設定のいちばん下のバージョン表記を7回続けてタップで切りかえ。1日の上限なし（強さの確認・調整用。正式リリース前に外すか検討） */
+  const planFree = type => !!save.tester || !!(PLANS[save.plan] && PLANS[save.plan].free.includes(type));
   const kanpeki = () => save.plan === 'kanpeki';
   function dailyReset() { const t = dayKey(); if (save.daily.date !== t) { save.daily = { date: t, road: 0, drill: 0, match: 0 }; persist(); } }
   function dailyLeft(type) { if (planFree(type)) return Infinity; dailyReset(); return Math.max(0, DAILY_LIMIT[type] - (save.daily[type] || 0)); }
@@ -104,7 +107,7 @@
     if (!FOCUS[v] && location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
     scrollTo(0, 0); fitBoard();
     /* BGM は対局・問題・レッスン中だけ流す */
-    if (window.Bgm) { if (FOCUS[v] && save.settings.sound && (save.settings.bgm || 'cool') !== 'off') Bgm.play(save.settings.bgm || 'cool'); else if (!FOCUS[v]) Bgm.stop(); }
+    if (window.Bgm) { if (FOCUS[v] && save.settings.sound && (save.settings.bgm || 'engawa') !== 'off') Bgm.play(save.settings.bgm || 'engawa'); else if (!FOCUS[v]) Bgm.stop(); }
   }
   /* 盤を画面いっぱいに（将棋ウォーズのサイズ感）。対局・問題・レッスン中は、実際に空いている幅と高さから1マスの大きさを決める */
   const FIT_H = { journey: 1, play: 1, lesson: 1, tsplay: 1, notecard: 1 };
@@ -685,7 +688,7 @@
       : z.n === 3 ? (T.stage === 2 ? '相手が逃げた。さあ詰ませ！' : '王手→応手→詰み。初手は1つだけ') : '王手で詰ませる一手は？');
     $('#tsTip').innerHTML = z ? '<b>' + (T.title || z.f) + (T.title && z.k === 'nx' && T.title !== z.f ? '<small>' + z.f + '</small>' : '') + '</b><span>' + (T.hint ? (TIPS[z.f] || ask) : ask) + '</span>' : '';
   }
-  function tsRender(extra) { const real = T.z && (T.z.k === 'nx' || T.z.k === 'line'); tb.render(T.pos, Object.assign({ sel: T.picker.sel, targets: T.picker.targets(), last: T.last || [], topHand: real ? undefined : false, topLabel: '玉方：残りの駒すべて' }, extra || {})); }
+  function tsRender(extra) { const real = T.z && (T.z.k === 'nx' || T.z.k === 'line'); tb.render(T.pos, Object.assign({ sel: T.picker.sel, targets: T.picker.targets(), last: T.last || [], lastOpp: !!T.lastOpp, topHand: real ? undefined : false, topLabel: '玉方：残りの駒すべて' }, extra || {})); }
   function tsNext() {
     if (!T || T.over) return;
     if (T.i >= T.pool.length) { if (T.mode === 'ta') T.pool = T.pool.concat(shuffle(TS.filter(z => z.n === 1 && z.d >= 3))); else return tsFinish(); }
@@ -695,7 +698,7 @@
   function tsTapHand(t) { if (T.picker.tapHand(t)) { FX.sfx('tap'); tsRender(); } }
   async function tsTapSq(sq) { await T.picker.tapSq(sq); tsRender(); }
   function tsCommit(m) {
-    const before = T.pos; T.pos = S.play(T.pos, m); T.last = [m.to].concat(m.drop ? [] : [m.from]); FX.sfx('move'); tsRender({ arrive: m.to }); meetPromo(m);
+    const before = T.pos; T.pos = S.play(T.pos, m); T.last = [m.to].concat(m.drop ? [] : [m.from]); T.lastOpp = false; FX.sfx('move'); tsRender({ arrive: m.to }); meetPromo(m);
     const z = T.z, u = S.moveUsi(m);
     if (z.k === 'nx') return u === z.a ? nxCorrect(m) : tsWrong();
     if (z.pv && z.n >= 5) {
@@ -704,7 +707,7 @@
       T.picker.lock = true; FX.sfx('check');
       return tsLater(() => {
         const r = S.legal(T.pos).find(x => S.moveUsi(x) === z.pv[T.stage + 1]); if (!r) return tsWrong();
-        T.pos = S.play(T.pos, r); T.last = [r.to].concat(r.drop ? [] : [r.from]); T.stage += 2; T.stagePos = T.pos; T.picker.lock = false; FX.sfx('move'); tsHud(); tsRender({ arrive: r.to });
+        T.pos = S.play(T.pos, r); T.last = [r.to].concat(r.drop ? [] : [r.from]); T.lastOpp = true; T.stage += 2; T.stagePos = T.pos; T.picker.lock = false; FX.sfx('move'); tsHud(); tsRender({ arrive: r.to });
       }, 420);
     }
     if (T.z.n === 1 || T.stage === 2) return S.isMate(T.pos) ? tsCorrect(m) : tsWrong();
@@ -712,7 +715,7 @@
     T.picker.lock = true; T.stage = 1;
     tsLater(() => {
       const rs = S.legal(T.pos), sc = r => r.drop ? 0 : T.pos.b[r.to] ? 2 : 1; rs.sort((a, b) => sc(b) - sc(a));
-      const r = rs[0]; T.pos = S.play(T.pos, r); T.last = [r.to].concat(r.drop ? [] : [r.from]); T.stage = 2; T.picker.lock = false; FX.sfx('move'); tsHud(); tsRender({ arrive: r.to });
+      const r = rs[0]; T.pos = S.play(T.pos, r); T.last = [r.to].concat(r.drop ? [] : [r.from]); T.lastOpp = true; T.stage = 2; T.picker.lock = false; FX.sfx('move'); tsHud(); tsRender({ arrive: r.to });
     }, 420);
   }
   const WORDS = ['詰み！', 'ズドン', 'バキィ', 'ドゴォ', '爆裂！！', '粉砕！！', '天晴！！'];
@@ -1024,7 +1027,7 @@
     const mercy = Math.min(4, save.loss[H ? H.id : o.level] || 0);
     G = { o, level: o.level, lossKey: H ? H.id : o.level, eff: Math.max(0, o.level - mercy), me: side, pos: S.fromSfen(H ? H.sfen : S.START), hist: [], recs: [], over: false, hints: 3, pre: null, combo: 0, evals: [0] };
     G.picker = new Picker(mb, () => G.pos, m => mCommit(m));
-    mb.setViewer(side); show('play');
+    mb.setViewer(side); show('play'); mToggles();
     $('#oppAv').innerHTML = Art.spirit(o.level); $('#oppName').textContent = H ? '上手の駒の精（' + H.name + '）' : RANKS[o.level] + 'の駒の精' + (o.boss ? '（昇級戦）' : '');
     $('#bUndo').disabled = !!o.boss; $('#hintN').textContent = G.hints; $('#bHint').disabled = false;
     mState(); mRender(); setEval(0);
@@ -1035,12 +1038,31 @@
     FX.stamp('お願いします', 46, -3, 900);
     if (G.pos.side !== G.me) mLater(aiTurn, 700); else myTurn();
   }
+  /* 対局画面の「音」「演出」ボタン（設定の効果音・演出をひかえめにする と同じスイッチ） */
+  function mToggles() {
+    const so = $('#tSound'), fx = $('#tFx'); if (!so) return;
+    so.classList.toggle('off', !save.settings.sound); so.querySelector('small').textContent = save.settings.sound ? 'ON' : 'OFF'; so.setAttribute('aria-pressed', save.settings.sound ? 'true' : 'false');
+    fx.classList.toggle('off', !!save.settings.calm); fx.querySelector('small').textContent = save.settings.calm ? 'OFF' : 'ON'; fx.setAttribute('aria-pressed', save.settings.calm ? 'false' : 'true');
+  }
+  $('#tSound').onclick = () => {
+    save.settings.sound = !save.settings.sound; FX.setSound(save.settings.sound); persist();
+    if (save.settings.sound) { FX.sfx('tap'); if ((save.settings.bgm || 'engawa') !== 'off') Bgm.play(save.settings.bgm || 'engawa'); } else Bgm.stop(true);
+    mToggles(); toast(save.settings.sound ? '音をオンにしました' : '音をオフにしました');
+  };
+  $('#tFx').onclick = () => {
+    save.settings.calm = !save.settings.calm; document.body.classList.toggle('calm', save.settings.calm); persist(); FX.sfx('tap');
+    mToggles(); toast(save.settings.calm ? '揺れ・爆発などの演出をオフにしました' : '演出をオンにしました');
+  };
   function mState(t) { $('#oppState').innerHTML = t || ''; const my = !!(G && !G.over && G.pos.side === G.me); $('#meState').textContent = my ? 'あなたの番' : ''; $('#vMatch .pbar.me').classList.toggle('myturn', my); }
-  function mRender(extra) { mb.render(G.pos, Object.assign({ sel: G.picker.sel, targets: G.picker.targets(), last: G.last || [], topName: '相手', botName: '持駒' }, extra || {})); }
+  function mRender(extra) {
+    /* 相手が直前に指した手は、オレンジのマス・点滅・矢印ではっきり見せる */
+    const lo = G.lastOpp && G.lastOppMove, arrows = lo ? [{ from: lo.drop ? -1 : lo.from, to: lo.to, cls: 'opp' }] : undefined;
+    mb.render(G.pos, Object.assign({ sel: G.picker.sel, targets: G.picker.targets(), last: G.last || [], lastOpp: !!lo, arrows, topName: '相手', botName: '持駒' }, extra || {}));
+  }
   function setEval(cp) { /* 自分から見た形勢。±1500 を端とする */ const w = 50 + Math.max(-48, Math.min(48, cp / 1500 * 48)); $('#evalBar').style.width = w + '%'; }
   function myTurn() {
     if (!G || G.over) return;
-    G.picker.lock = false; mState(); mRender();
+    G.picker.lock = false; mState(G.lastOpp && G.lastOppJa ? '指した手：<b class="lastmv">' + G.lastOppJa + '</b>' : ''); mRender();
     const R = G, sf = S.toSfen(G.pos);
     G.pre = AI.analyze(sf, { movetime: 700, multipv: 1 }).then(a => { if (R === G) R.preRes = a; return a; });
   }
@@ -1049,7 +1071,7 @@
   async function mCommit(m) {
     const R = G; G.picker.lock = true;
     const before = G.pos, sfBefore = S.toSfen(before);
-    G.hist.push(before); G.pos = S.play(before, m); G.last = [m.to].concat(m.drop ? [] : [m.from]);
+    G.hist.push(before); G.pos = S.play(before, m); G.last = [m.to].concat(m.drop ? [] : [m.from]); G.lastOpp = false;
     FX.sfx('move'); mRender({ arrive: m.to }); explainMove(mb,before,m); kifu(before, m); meetPromo(m);
     const rec = { ply: G.hist.length, side: G.me, usi: S.moveUsi(m), ja: S.moveJa(before, m), sfen: sfBefore };
     G.recs.push(rec);
@@ -1058,7 +1080,7 @@
     /* 相手の局面を読む（相手の指し手選び＋自分の手の評価を一度に） */
     const pre = await G.pre; if (R !== G || G.over) return;
     const lv = AIL[G.eff];
-    const a = await AI.analyze(S.toSfen(G.pos), { movetime: Math.max(450, lv[0]), multipv: 4 }); if (R !== G || G.over) return;
+    const a = await AI.analyze(S.toSfen(G.pos), { movetime: lv[0], multipv: 5 }); if (R !== G || G.over) return;
     const bestBefore = pre && pre.lines[0] ? pre.lines[0].score : null;
     const after = a.lines[0] ? -a.lines[0].score : null;
     if (bestBefore !== null && after !== null) {
@@ -1083,25 +1105,28 @@
     else if (g.id === 'ok') { G.combo = 0; FX.sfx('ok'); FX.soft(c.x, c.y); }
     else { G.combo = 0; if (save.settings.judge) { FX.sfx('miss'); FX.stamp(GNAME[g.id], 40, -3, 800, '#6b6356'); } }
   }
+  /* AIの指し手：強さを測った tools/measure-elo.js と同じ選び方（ここを変えたら測り直すこと）。
+     大悪手率の確率で合法手からでたらめに1手、それ以外は候補手（MultiPV 5）の評価値に正規分布の揺らぎ（標準偏差＝揺らぎcp）を足していちばん良いもの */
+  function gauss(sd) { const u1 = Math.random() || 1e-9, u2 = Math.random(); return sd * Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2); }
   function aiPick(a) {
     const lv = AIL[G.eff], ls = a.lines; if (!ls.length) return null;
     const legal = S.legal(G.pos);
-    if (ls[0].score > AI.MATE - 200 && Math.random() > lv[2] * 1.5) return ls[0].usi;
-    if (Math.random() < lv[2] && legal.length > 4) { const m = legal[Math.random() * legal.length | 0]; return S.moveUsi(m); }
-    const best = ls[0].score; let pick = ls[0].usi, val = -Infinity;
-    for (const l of ls) { if (best - l.score > lv[1] * 3) continue; const v = l.score - best + (Math.random() * 2 - 1) * lv[1]; if (v > val) { val = v; pick = l.usi; } }
+    if (Math.random() < lv[2]) { const m = legal[Math.random() * legal.length | 0]; return S.moveUsi(m); }
+    let pick = ls[0].usi, val = -Infinity;
+    for (const l of ls) { const v = l.score + gauss(lv[1]); if (v > val) { val = v; pick = l.usi; } }
     return pick;
   }
+
   async function aiTurn() {
     if (!G || G.over) return; const R = G;
     let a = G.aiRes; G.aiRes = null;
-    if (!a) { mState('<span class="thinking">考え中</span>'); a = await AI.analyze(S.toSfen(G.pos), { movetime: Math.max(450, AIL[G.eff][0]), multipv: 4 }); if (R !== G || G.over) return; }
+    if (!a) { mState('<span class="thinking">考え中</span>'); a = await AI.analyze(S.toSfen(G.pos), { movetime: AIL[G.eff][0], multipv: 5 }); if (R !== G || G.over) return; }
     const legal = S.legal(G.pos);
     if (!legal.length) return mEnd(true, '詰み');
     if (a.lines[0] && a.lines[0].score < -AI.MATE + 100 && G.hist.length > 20) return mEnd(true, '投了');
     let usi = aiPick(a); let m = legal.find(x => S.moveUsi(x) === usi) || legal[0];
     await new Promise(r => setTimeout(r, 250)); if (R !== G || G.over) return;
-    const before = G.pos; G.hist.push(before); G.pos = S.play(before, m); G.last = [m.to].concat(m.drop ? [] : [m.from]);
+    const before = G.pos; G.hist.push(before); G.pos = S.play(before, m); G.last = [m.to].concat(m.drop ? [] : [m.from]); G.lastOpp = true; G.lastOppMove = m; G.lastOppJa = S.moveJa(before, m);
     G.recs.push({ ply: G.hist.length, side: 1 - G.me, usi: S.moveUsi(m), ja: S.moveJa(before, m), sfen: S.toSfen(before) });
     FX.sfx('move'); mRender({ arrive: m.to }); kifu(before, m);
     if (S.isMate(G.pos)) { FX.sfx('lose'); FX.stamp('詰み', 70, -4, 900, '#15130f'); Chars.cutin(8, 'ま、参りました…', { frame: 2, dur: 1300 }); return mEnd(false, '詰み'); }
@@ -1119,7 +1144,7 @@
   };
   $('#bUndo').onclick = () => {
     if (!G || G.over || G.o.boss || G.pos.side !== G.me || G.hist.length < 2) return;
-    FX.sfx('tap'); AI.stop(); G.pos = G.hist[G.hist.length - 2]; G.hist.length -= 2; G.recs.length = Math.max(0, G.recs.length - 2); G.evals.length = Math.max(1, G.evals.length - 1); G.last = []; G.combo = 0; myTurn();
+    FX.sfx('tap'); AI.stop(); G.pos = G.hist[G.hist.length - 2]; G.hist.length -= 2; G.recs.length = Math.max(0, G.recs.length - 2); G.evals.length = Math.max(1, G.evals.length - 1); G.last = []; G.lastOpp = false; G.combo = 0; myTurn();
   };
   $('#bResign').onclick = async () => { if (!G || G.over) return; const v = await modal('<h3>投了しますか？</h3><p>負けを認めて対局を終えます。</p><div class="row2"><button class="cta" data-v="no">まだ指す</button><button class="ghostbtn" data-v="yes">投了する</button></div>'); if (v === 'yes' && G && !G.over) mEnd(false, '投了'); };
   async function mEnd(win, why) {
@@ -1206,15 +1231,13 @@
     $('#setNotify').checked = !!save.settings.notify && nav; $('#setNotify').disabled = !nav;
     $('#notifyNote').textContent = nav ? '決まった時間にカヤじいが声をかける' : 'iPhoneアプリ版で使えます';
     $('#setNtime').value = save.settings.ntime || '20:00'; $('#ntimeRow').hidden = !(nav && save.settings.notify);
-    $('#setBgm').value = save.settings.bgm || 'cool'; $('#setFuri').checked = !!save.settings.furi;
-    /* BGM制限：無料は cool のみ */
-    $$('#setBgm option').forEach(o => { if (o.value !== 'cool' && o.value !== 'off') o.disabled = !kanpeki(); });
+    $('#setBgm').value = save.settings.bgm || 'engawa'; $('#setFuri').checked = !!save.settings.furi;
     /* プレミアム表示 */
     const pEl = $('#premStatus'); if (pEl) pEl.innerHTML = (save.plan ? '<b style="color:var(--shu)">✦ ' + PLANS[save.plan].name + '</b>' : '<span>無料プラン</span>') + (kanpeki() ? '' : '<button class="ghostbtn sm" id="goPrem">プランを見る</button>');
     if ($('#goPrem')) $('#goPrem').onclick = () => premiumInfo();
     $('#setSound').checked = save.settings.sound; $('#setJudge').checked = save.settings.judge; $('#setCalm').checked = save.settings.calm; $('#setBig').checked = !!save.settings.big;
     AI.ready.then(k => { $('#aboutEng').textContent = '思考エンジン：' + AI.name; });
-    $('#verLine').textContent = 'Ver.' + RELEASE.version + '（' + RELEASE.name + '）発行元：寄り道クリエイティブ';
+    $('#verLine').textContent = 'Ver.' + RELEASE.version + '（' + RELEASE.name + '）発行元：寄り道クリエイティブ' + (save.tester ? '　［テスターモード］' : '');
   }
   $('#setNotify').onchange = async e => {
     let on = e.target.checked;
@@ -1222,11 +1245,17 @@
     save.settings.notify = on; persist(); $('#ntimeRow').hidden = !on; Notify.sync(save);
   };
   $('#setNtime').onchange = e => { save.settings.ntime = e.target.value; persist(); Notify.sync(save); };
+  let verTaps = 0, verT = 0;
+  $('#verLine').onclick = () => {
+    const now = Date.now(); verTaps = now - verT < 1500 ? verTaps + 1 : 1; verT = now;
+    if (verTaps < 7) return; verTaps = 0;
+    save.tester = !save.tester; persist(); FX.sfx('tap'); settingsUI();
+    toast(save.tester ? 'テスターモード：1日の上限なしで使えます' : 'テスターモードを切りました');
+  };
   $('#setPlace').onclick = () => { FX.sfx('tap'); runPlacement(); };
   $('#setFuri').onchange = e => { save.settings.furi = e.target.checked; persist(); Furi.set(save.settings.furi); };
   $('#setBgm').onchange = e => {
     const v = e.target.value;
-    if (!kanpeki() && v !== 'cool' && v !== 'off') { e.target.value = save.settings.bgm || 'cool'; premiumInfo(); return; }
     save.settings.bgm = v; persist(); if (save.settings.sound) Bgm.preview(v);
   };
   $('#setSound').onchange = e => { save.settings.sound = e.target.checked; FX.setSound(save.settings.sound); persist(); if (!save.settings.sound) Bgm.stop(); };
@@ -1239,7 +1268,7 @@
     const cur = save.plan, tag = k => cur === k ? '<em>いまのプラン</em>' : '';
     await modal('<div class="kaya">' + Art.kaya('happy') + '</div><h3>月額プラン</h3><div class="plans">'
       + '<div class="plan"><div class="pn">ムキムキ<small>プラン</small>' + tag('muki') + '</div><div class="pp">月額<b>500</b>円</div><ul><li>初段への道 無制限</li><li>爆裂道場 無制限</li><li class="no">AI対局は1日3局</li></ul></div>'
-      + '<div class="plan best"><div class="pn">カンペキ<small>プラン</small>' + tag('kanpeki') + '</div><div class="pp">月額<b>700</b>円</div><ul><li>ムキムキの全部</li><li>AI対局 無制限</li><li>棋譜解析（評価値つき）</li><li>AIの強さ上限解放</li><li>BGM全3曲・図鑑の裏話</li></ul></div>'
+      + '<div class="plan best"><div class="pn">カンペキ<small>プラン</small>' + tag('kanpeki') + '</div><div class="pp">月額<b>700</b>円</div><ul><li>ムキムキの全部</li><li>AI対局 無制限</li><li>棋譜解析（評価値つき）</li><li>AIの強さ上限解放</li><li>図鑑の裏話</li></ul></div>'
       + '</div><p class="plan-free">無料でも毎日：初段への道 ' + DAILY_LIMIT.road + '関所・道場 ' + DAILY_LIMIT.drill + '問・AI対局 ' + DAILY_LIMIT.match + '局</p><p style="font-size:13px;opacity:.7">※ 準備中です。リリース時にお知らせします。</p><div class="row2"><button class="cta" data-close>閉じる</button></div>');
   }
 
