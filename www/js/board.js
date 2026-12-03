@@ -3,17 +3,19 @@
   'use strict';
   const S = window.Shogi;
   const KAN = ['', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  /* 駒の大きさ：本物の駒と同じく、王がいちばん大きく歩がいちばん小さい。成り駒は元の駒の大きさ */
+  const KS = [1, .85, .88, .9, .93, .93, .96, .96, 1, .85, .88, .9, .93, .96, .96];
   function komaEl(v, viewer, opt) {
     const t = Math.abs(v), mine = (v > 0 ? 0 : 1) === viewer, d = document.createElement('div');
     d.className = 'koma' + (mine ? '' : ' go') + (t >= 9 ? ' pr' : '') + (t === 8 ? ' ou' : '');
-    /* 文字は span に入れて縦長に整える（駒の幅からはみ出さないように） */
+    d.style.setProperty('--ks', KS[t]);
     const g = document.createElement('span'); g.className = 'kj'; g.textContent = t === 8 ? (mine ? '王' : '玉') : S.KANJI[t]; d.appendChild(g);
     d.dataset.letter = ['', 'P','L','N','S','G','B','R','K','+P','+L','+N','+S','+B','+R'][t];
     if (opt && opt.ghost) d.classList.add('ghost');
     return d;
   }
   /* 駒の影：駒は五角形に切り抜いているので、駒自身には影を付けられない。同じ形の影を下に置いて右下へずらす */
-  function shadowOf(k) { const s = document.createElement('i'); s.className = 'ksh' + (k.classList.contains('go') ? ' go' : ''); return s; }
+  function shadowOf(k) { const s = document.createElement('i'); s.className = 'ksh' + (k.classList.contains('go') ? ' go' : ''); s.style.setProperty('--ks', k.style.getPropertyValue('--ks') || 1); return s; }
   function Board(root, opt) {
     opt = opt || {};
     this.viewer = opt.viewer || 0; this.onSquare = opt.onSquare || (() => { }); this.onHand = opt.onHand || (() => { });

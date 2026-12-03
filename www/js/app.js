@@ -1212,7 +1212,7 @@
     /* プレミアム表示 */
     const pEl = $('#premStatus'); if (pEl) pEl.innerHTML = (save.plan ? '<b style="color:var(--shu)">✦ ' + PLANS[save.plan].name + '</b>' : '<span>無料プラン</span>') + (kanpeki() ? '' : '<button class="ghostbtn sm" id="goPrem">プランを見る</button>');
     if ($('#goPrem')) $('#goPrem').onclick = () => premiumInfo();
-    $('#setSound').checked = save.settings.sound; $('#setJudge').checked = save.settings.judge; $('#setCalm').checked = save.settings.calm;
+    $('#setSound').checked = save.settings.sound; $('#setJudge').checked = save.settings.judge; $('#setCalm').checked = save.settings.calm; $('#setBig').checked = !!save.settings.big;
     AI.ready.then(k => { $('#aboutEng').textContent = '思考エンジン：' + AI.name; });
     $('#verLine').textContent = 'Ver.' + RELEASE.version + '（' + RELEASE.name + '）発行元：寄り道クリエイティブ';
   }
@@ -1231,6 +1231,7 @@
   };
   $('#setSound').onchange = e => { save.settings.sound = e.target.checked; FX.setSound(save.settings.sound); persist(); if (!save.settings.sound) Bgm.stop(); };
   $('#setJudge').onchange = e => { save.settings.judge = e.target.checked; persist(); };
+  $('#setBig').onchange = e => { save.settings.big = e.target.checked; document.body.classList.toggle('bigtext', save.settings.big); persist(); refit(); };
   $('#setCalm').onchange = e => { save.settings.calm = e.target.checked; document.body.classList.toggle('calm', save.settings.calm); persist(); };
 
   /* ---------- プレミアム ---------- */
@@ -1244,7 +1245,7 @@
 
 
   /* ---------- 起動 ---------- */
-  FX.setSound(save.settings.sound); document.body.classList.toggle('calm', save.settings.calm); applyTheme(); applyBoardStyle(); applyKomaFont();
+  FX.setSound(save.settings.sound); document.body.classList.toggle('calm', save.settings.calm); document.body.classList.toggle('bigtext', !!save.settings.big); applyTheme(); applyBoardStyle(); applyKomaFont();
   if (window.Notify) Notify.sync(save);
   if (window.Furi && save.settings.furi) Furi.set(true);
   /* キャラ画像が読み込めたら、ホームのカヤじいを差し替える */
