@@ -1,16 +1,26 @@
-# Only upload the app and inputs needed by tools/build_www.js.
-/*
-!/www/
-!/src/
-!/data/
-!/chars/
-!/audio/
-!/tools/
-!/package.json
-!/vercel.json
-/tools/*
-!/tools/build_www.js
-/chars/drafts/
-/chars/reference/
-/audio/_old/
-/data/gen/
+# Exclude local-only files while retaining directories needed by the build.
+.git
+.vercel
+node_modules
+.env*
+**/.env*
+*.log
+deploy_log.txt
+Claude outputs
+audio/_old
+chars/drafts
+chars/reference
+assets/logo
+data/gen
+store
+icons
+shots
+ios-wrapper
+AGENTS.md
+ASSET_PROVENANCE.md
+CHARACTER_MASTER.md
+ILLUSTRATION_MASTER.md
+IP_REVIEW.md
+IMPLEMENTATION_NOTES.md
+tools/fsf
+tools/result*
