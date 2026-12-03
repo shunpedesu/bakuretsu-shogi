@@ -12,6 +12,8 @@
     if (opt && opt.ghost) d.classList.add('ghost');
     return d;
   }
+  /* 駒の影：駒は五角形に切り抜いているので、駒自身には影を付けられない。同じ形の影を下に置いて右下へずらす */
+  function shadowOf(k) { const s = document.createElement('i'); s.className = 'ksh' + (k.classList.contains('go') ? ' go' : ''); return s; }
   function Board(root, opt) {
     opt = opt || {};
     this.viewer = opt.viewer || 0; this.onSquare = opt.onSquare || (() => { }); this.onHand = opt.onHand || (() => { });
@@ -54,7 +56,7 @@
       const r = (sq / 9) | 0, cc = sq % 9; if ((r === 2 || r === 5) && (cc === 2 || cc === 5)) c.classList.add('dot');
       const val = pos.b[sq];
       c.setAttribute('aria-label', (9 - sq % 9) + '筋' + (((sq / 9) | 0) + 1) + '段 ' + (val ? ((val > 0 ? 0 : 1) === v ? '自分の' : '相手の') + S.NAME[Math.abs(val)] : '空きマス'));
-      if (val) { const k = komaEl(val, v); if (st.sel && st.sel.from === sq) k.classList.add('sel'); if (st.arrive === sq) k.classList.add('arrive'); c.appendChild(k); }
+      if (val) { const k = komaEl(val, v); if (st.sel && st.sel.from === sq) k.classList.add('sel'); if (st.arrive === sq) k.classList.add('arrive'); c.appendChild(shadowOf(k)); c.appendChild(k); }
       if (st.last && st.last.includes(sq)) c.classList.add('last');
       if (st.marks && st.marks[sq]) c.classList.add('m-' + st.marks[sq]);
     }
@@ -73,7 +75,7 @@
       const n = pos.h[side][t]; if (!n) continue; any = true;
       const w = document.createElement('button'); w.type = 'button'; w.className = 'hp';
       const k = komaEl(side === 0 ? t : -t, this.viewer); if (!top && st.sel && st.sel.drop === t) k.classList.add('sel');
-      w.appendChild(k);
+      w.appendChild(shadowOf(k)); w.appendChild(k);
       if (n > 1) { const b = document.createElement('span'); b.className = 'n'; b.textContent = n; w.appendChild(b); }
       if (!top) w.addEventListener('pointerdown', e => { e.preventDefault(); this.onHand(t); });
       el.appendChild(w);
