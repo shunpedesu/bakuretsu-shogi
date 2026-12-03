@@ -195,12 +195,11 @@
     const el = $('#came'); if (!el) return; const st = save.stats;
     const total = ALLN.length, cleared = ALLN.filter(n => save.road[n.id]).length;
     if (!st.days && !cleared) { el.style.display = 'none'; return; } el.style.display = '';
-    const since = st.since ? (+st.since.slice(5, 7)) + '月' + (+st.since.slice(8, 10)) + '日から' : '';
-    const cell = (n, u, l) => '<div><b>' + n.toLocaleString() + '<small>' + u + '</small></b><span>' + l + '</span></div>';
-    el.innerHTML = '<div class="wk-h"><b>ここまで来た</b><span>' + since + '</span></div>'
-      + '<div class="came-g">' + cell(st.days, '日', '稽古した日') + cell(st.solved, '問', '解いた問題') + cell(st.games, '局', '指した対局') + cell(st.grad, '問', 'ノート卒業') + '</div>'
-      + '<div class="came-road"><span>初段への道</span><i><b style="width:' + Math.round(cleared / total * 100) + '%"></b></i><span>' + cleared + ' / ' + total + ' 関所</span></div>';
+    const c = (n, u, l) => '<span>' + l + ' <b>' + n.toLocaleString() + '</b>' + u + '</span>';
+    el.innerHTML = '<div class="came-l">' + c(st.days, '日', '稽古') + c(st.solved, '問', '解いた') + c(st.games, '局', '対局') + c(st.grad, '問', '卒業') + '</div>'
+      + '<div class="came-road"><span>初段への道</span><i><b style="width:' + Math.round(cleared / total * 100) + '%"></b></i><span>' + cleared + ' / ' + total + '</span></div>';
   }
+
 
   /* ---------- ホーム ---------- */
   const SAY = {
@@ -236,9 +235,9 @@
     const j = save.journey, played = (j.daily[dayKey()] || []).includes('daily');
     $('#quickTitle').textContent = played ? '今日も、一歩進めた！' : '今日の一手';
     $('#quickStory').textContent = played ? (j.lastIndependent === dayKey() ? '今日は自分で見つけた一手がある。' : 'ヒントと一緒の一手も、ちゃんと力になる。') : '駒の精が、一緒に小さな勝負をしたがっている。';
-    $('#quickGo').textContent = played ? 'もう一度、あそぶ' : '一手だけ、あそぶ';
+    $('#quickGoLabel').textContent = played ? 'もう一度 ›' : '30秒 ›';
     $('#quickMemory').textContent = '残った一歩：' + j.answers + '問' + (j.checkpoint ? '　稽古のつづきも保存中' : '');
-    $('#adventureReplay').textContent = j.stage>0 && j.stage<3 ? 'ふーとの冒険を再開' : 'ふーと60秒冒険';
+    $('#adventureReplay').textContent = 'ふーとの冒険を再開'; $('#adventureReplay').hidden = !(j.stage > 0 && j.stage < 3);
     $('#resumeLesson').hidden = !j.checkpoint;
     const tomorrowIndex=Array.from(dayKey(new Date(Date.now()+86400000))).reduce((a,c)=>a+c.charCodeAt(0),0)%3;
     $('#tomorrowStory').textContent = '明日は「' + ['歩の一歩','香の一直線','桂のジャンプ'][tomorrowIndex] + '」の小さな勝負。休んでも、ここで待っているよ。';
@@ -252,7 +251,6 @@
     });
     const allDone = !nowSet;
     goalUI();
-    $('#zukanMeta').textContent = zukanCount() + ' / 15';
     $('#todayGo').textContent = allDone ? 'おかわり稽古（爆裂道場へ）' : save.today.done.length ? 'つづきから' : '稽古をはじめる';
     const first = !save.road['mv1'];
     const say = first ? SAY.first : allDone ? SAY.done : save.streak.last === yesterday() && save.streak.n > 1 ? SAY.streak(save.streak.n) : save.streak.last && save.streak.last < yesterday() ? SAY.gap : SAY.back;
@@ -261,11 +259,6 @@
     weekUI(); cameUI();
     $('#kayaHome').innerHTML = Art.kaya(allDone ? 'happy' : 'calm');
     const total = ALLN.length, cleared = ALLN.filter(n => save.road[n.id]).length;
-    $('#roadMeta').textContent = '習って昇級';
-    /* デイリー残数 */
-    dailyReset();
-    const dEl = $('#dailyQuota');
-    if (dEl) dEl.innerHTML = kanpeki() ? '<span class="prem-badge">カンペキプラン</span>' : save.plan === 'muki' ? '<span class="prem-badge">ムキムキプラン</span>　今日の残り：対局 <b>' + dailyLeft('match') + '</b>' : '今日の残り：道 <b>' + dailyLeft('road') + '</b>　問題 <b>' + dailyLeft('drill') + '</b>　対局 <b>' + dailyLeft('match') + '</b>';
   }
   const savable = () => save.streak.last === daysAgo(2) && (save.streak.guard || 0) > 0 && save.streak.n > 0;
   /* 今週の稽古（月〜日）。稽古した日に印 */
@@ -317,7 +310,7 @@
     const v = await modal('<div class="kaya">' + Art.kaya('calm') + '</div><h3>' + (first ? 'おぬしの目標は？' : '目標を変える') + '</h3><p>目標にあわせて、毎日の稽古を組み立てるぞ。あとからいつでも変えられる。</p><div class="choices">'
       + Object.entries(GOALS).map(([k, g]) => '<button class="ghostbtn" data-v="' + k + '">' + g.name + '<small>' + g.sub + '</small></button>').join('') + '</div>');
     if (!v) return;
-    save.goal = v; save.today.date = ''; persist(); if (cur === 'home') homeUI();
+    save.goal = v; save.today.date = ''; persist(); goalUI(); if (cur === 'home') homeUI();
   }
   function goalUI() {
     const g = GOALS[save.goal], el = $('#goalCard');
@@ -576,6 +569,7 @@
   }
   $('#quickGo').onclick = () => Journey.start('daily');
   $('#adventureReplay').onclick = () => { if(save.journey.stage>=3)save.journey.stage = 0; persist(); Journey.start('adventure'); };
+  $('#adventureDojo').onclick = () => { FX.sfx('tap'); if(save.journey.stage>=3)save.journey.stage = 0; persist(); Journey.start('adventure'); };
   $('#resumeLesson').onclick = () => { const n=ALLN.find(n=>save.journey.checkpoint && n.id===save.journey.checkpoint.id); if(n)openNode(n); };
   function dailyJourneyTask() {
     if (!TS) return null;
@@ -960,15 +954,33 @@
   const AIL = [
     [300, 520, .26], [330, 424, .209], [340, 377, .189], [360, 333, .166], [370, 296, .146], [380, 262, .126], [400, 225, .107], [420, 195, .093],
     [430, 177, .081], [450, 160, .07], [480, 131, .056], [500, 117, .05], [530, 102, .043], [600, 70, .028], [615, 59, .022], [645, 51, .018]];
-  let setupLevel = null, setupSide = 'r';
+  let setupLevel = null, setupSide = 'r', setupMode = 'hira', setupHc = null;
+  /* 駒落ち：上手（AI）が駒を減らし、先に指す。lv は上手の強さ（AILの段階） */
+  const HC = [
+    { id: 'h10', name: '十枚落ち', sub: '相手は王と歩だけ', lv: 4, sfen: '4k4/9/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1' },
+    { id: 'h6', name: '六枚落ち', sub: '飛・角・香・桂なし', lv: 4, sfen: '2sgkgs2/9/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1' },
+    { id: 'h4', name: '四枚落ち', sub: '飛・角・香なし', lv: 5, sfen: '1nsgkgsn1/9/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1' },
+    { id: 'h2', name: '二枚落ち', sub: '飛車と角なし', lv: 6, sfen: 'lnsgkgsnl/9/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1' },
+    { id: 'hr', name: '飛車落ち', sub: '飛車なし', lv: 8, sfen: 'lnsgkgsnl/7b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1' }];
   function setupUI() {
     topUI(); const el = $('#levelList'); el.innerHTML = '';
-    if (setupLevel === null) setupLevel = Math.min(15, save.rank);
-    RANKS.forEach((r, i) => { const b = document.createElement('button'); b.className = 'lvl' + (i === setupLevel ? ' on' : '') + (i === Math.min(15, save.rank) ? ' rec' : ''); b.textContent = r; b.disabled = i > save.rank + 3; b.onclick = () => { setupLevel = i; FX.sfx('tap'); setupUI(); }; el.appendChild(b); });
+    const hc = setupMode === 'hc';
+    $$('#modeSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === setupMode); b.onclick = () => { setupMode = b.dataset.v; FX.sfx('tap'); setupUI(); }; });
+    $('#hcLead').hidden = !hc; $('#sideHead').hidden = hc; $('#sideSeg').hidden = hc;
+    $('#levelHead').textContent = hc ? '落とす駒' : '相手の強さ';
+    el.classList.toggle('hcs', hc);
+    if (hc) {
+      const rec = save.rank < 3 ? 'h6' : save.rank < 6 ? 'h4' : save.rank < 9 ? 'h2' : 'hr';
+      if (!setupHc) setupHc = rec;
+      HC.forEach(h => { const b = document.createElement('button'); b.className = 'lvl hc' + (h.id === setupHc ? ' on' : '') + (h.id === rec ? ' rec' : ''); b.innerHTML = h.name + '<small>' + h.sub + '</small>'; b.onclick = () => { setupHc = h.id; FX.sfx('tap'); setupUI(); }; el.appendChild(b); });
+    } else {
+      if (setupLevel === null) setupLevel = Math.min(15, save.rank);
+      RANKS.forEach((r, i) => { const b = document.createElement('button'); b.className = 'lvl' + (i === setupLevel ? ' on' : '') + (i === Math.min(15, save.rank) ? ' rec' : ''); b.textContent = r; b.disabled = i > save.rank + 3; b.onclick = () => { setupLevel = i; FX.sfx('tap'); setupUI(); }; el.appendChild(b); });
+    }
     $$('#sideSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === setupSide); b.onclick = () => { setupSide = b.dataset.v; FX.sfx('tap'); setupUI(); }; });
     AI.ready.then(k => { $('#engNote').textContent = k === 'sf' ? '思考エンジン：Fairy-Stockfish（端末内で動作）' : k === 'lite' ? 'この端末では簡易AIで対局します（評価の精度は下がります）' : ''; });
   }
-  $('#matchStart').onclick = () => startMatch({ level: setupLevel, side: setupSide === 'r' ? null : +setupSide, practice: true });
+  $('#matchStart').onclick = () => { if (setupMode === 'hc') { const h = HC.find(x => x.id === setupHc) || HC[1]; return startMatch({ level: h.lv, hc: h.id, practice: true }); } startMatch({ level: setupLevel, side: setupSide === 'r' ? null : +setupSide, practice: true }); };
 
   const mb = new Board($('#matchBoard'), { onSquare: sq => G && mTapSq(sq), onHand: t => G && mTapHand(t) });
   /* 将棋ウォーズのように、持ち駒は名前の行に入れて盤を大きくとる */
@@ -979,16 +991,17 @@
     /* デイリー上限チェック（AI対局） */
     if (!o.boss && !dailyUse('match')) { await dailyBlock('match'); return; }
     FX.initAudio();
-    const side = o.side == null ? (Math.random() < .5 ? 0 : 1) : o.side;
-    const mercy = Math.min(4, save.loss[o.level] || 0);
-    G = { o, level: o.level, eff: Math.max(0, o.level - mercy), me: side, pos: S.fromSfen(S.START), hist: [], recs: [], over: false, hints: 3, pre: null, combo: 0, evals: [0] };
+    const H = o.hc && HC.find(x => x.id === o.hc);
+    const side = H ? 0 : o.side == null ? (Math.random() < .5 ? 0 : 1) : o.side;
+    const mercy = Math.min(4, save.loss[H ? H.id : o.level] || 0);
+    G = { o, level: o.level, lossKey: H ? H.id : o.level, eff: Math.max(0, o.level - mercy), me: side, pos: S.fromSfen(H ? H.sfen : S.START), hist: [], recs: [], over: false, hints: 3, pre: null, combo: 0, evals: [0] };
     G.picker = new Picker(mb, () => G.pos, m => mCommit(m));
     mb.setViewer(side); show('play');
-    $('#oppAv').innerHTML = Art.spirit(o.level); $('#oppName').textContent = RANKS[o.level] + 'の駒の精' + (o.boss ? '（昇級戦）' : '');
+    $('#oppAv').innerHTML = Art.spirit(o.level); $('#oppName').textContent = H ? '上手の駒の精（' + H.name + '）' : RANKS[o.level] + 'の駒の精' + (o.boss ? '（昇級戦）' : '');
     $('#bUndo').disabled = !!o.boss; $('#hintN').textContent = G.hints; $('#bHint').disabled = false;
     mState(); mRender(); setEval(0);
     await AI.ready;
-    FX.sfx('start'); FX.stamp(side === 0 ? '先手番' : '後手番', 60, -5, 900);
+    FX.sfx('start'); FX.stamp(H ? H.name : side === 0 ? '先手番' : '後手番', 60, -5, 900);
     await new Promise(r => setTimeout(r, 900));
     if (!G || G.over) return;
     FX.stamp('お願いします', 46, -3, 900);
@@ -1083,9 +1096,9 @@
   $('#bResign').onclick = async () => { if (!G || G.over) return; const v = await modal('<h3>投了しますか？</h3><p>負けを認めて対局を終えます。</p><div class="row2"><button class="cta" data-v="no">まだ指す</button><button class="ghostbtn" data-v="yes">投了する</button></div>'); if (v === 'yes' && G && !G.over) mEnd(false, '投了'); };
   async function mEnd(win, why) {
     const R = G; if (R.over) return; R.over = true; R.picker.lock = true; AI.stop(); mState();
-    const lvl = R.level; if (win) save.loss[lvl] = 0; else if (win === false) save.loss[lvl] = (save.loss[lvl] || 0) + 1;
+    const lvl = R.level, lk = R.lossKey == null ? lvl : R.lossKey; if (win) save.loss[lk] = 0; else if (win === false) save.loss[lk] = (save.loss[lk] || 0) + 1;
     const mine = R.recs.filter(r => r.side === R.me && r.grade), cnt = g => mine.filter(r => r.grade === g).length;
-    save.games.push({ d: dayKey(), lv: lvl, win, n: R.hist.length, best: cnt('best'), bad: cnt('bad') }); if (save.games.length > 200) save.games.shift(); tally('games', win);
+    save.games.push({ d: dayKey(), lv: lvl, hc: R.o.hc || undefined, win, n: R.hist.length, best: cnt('best'), bad: cnt('bad') }); if (save.games.length > 200) save.games.shift(); tally('games', win);
     persist();
     await new Promise(r => setTimeout(r, win ? 900 : 700));
     if (win) { FX.confetti(70); FX.sfx('win'); } else FX.sfx('lose');
@@ -1157,6 +1170,7 @@
   $$('.board-skin').forEach(b => b.onclick = () => { save.settings.boardStyle = b.dataset.boardStyle; persist(); applyBoardStyle(); FX.sfx('tap', 3); });
   $$('.theme').forEach(b => b.onclick = () => { save.settings.theme = b.dataset.theme; persist(); applyTheme(); FX.sfx(b.dataset.theme === 'fire' ? 'boom' : 'tap', 3); if (b.dataset.theme === 'fire') { const r = b.getBoundingClientRect(); FX.boom(r.left + r.width / 2, r.top + r.height / 2, 3, '燃えろ！', 60); } });
   function settingsUI() {
+    goalUI();
     applyTheme();
     applyBoardStyle();
     applyKomaFont();

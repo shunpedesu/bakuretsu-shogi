@@ -38,30 +38,15 @@
         <div class="kaya" id="kayaHome"></div>
         <div class="bubble" id="kayaSay">よう来た。今日も一手ずつじゃ。</div>
       </div>
-      <div class="today quick-today">
-        <div class="today-h"><b id="quickTitle">今日の一手</b><span>約30秒</span></div>
-        <p id="quickStory">ふーが、一緒に遊びたがっている。</p>
-        <button class="cta" id="quickGo">一手だけ、あそぶ</button>
-        <p class="quick-note" id="quickMemory"></p>
-        <small id="tomorrowStory"></small>
-        <button class="ghostbtn sm" id="adventureReplay">ふーと60秒冒険</button>
-        <button class="ghostbtn sm" id="resumeLesson" hidden>保存した稽古のつづき</button>
-      </div>
       <div class="today">
         <div class="today-h"><b>今日の稽古</b><span id="todayMeta">約10分</span></div>
         <ol class="steps" id="todaySteps"></ol>
         <button class="cta" id="todayGo">稽古をはじめる</button>
+        <button class="quick-row" id="quickGo" type="button"><span><b id="quickTitle">今日の一手</b><small id="quickStory"></small></span><em id="quickGoLabel">30秒 ›</em></button>
+        <div class="quick-more"><button class="ghostbtn sm" id="resumeLesson" hidden>保存した稽古のつづき</button><button class="ghostbtn sm" id="adventureReplay" hidden>ふーと60秒冒険</button></div>
+        <p id="quickMemory" hidden></p><p id="tomorrowStory" hidden></p>
       </div>
-      <div class="week" id="week"></div>
-      <div class="came" id="came"></div>
-      <button class="goalcard" id="goalCard"></button>
-      <div class="grid3">
-        <button class="tile" data-route="road"><b>初段への道</b><span id="roadMeta">習って昇級</span></button>
-        <button class="tile dark" data-route="tsume"><b>爆裂道場</b><span>何度でも練習</span></button>
-        <button class="tile" data-route="match"><b>AI対局</b><span>一局指す</span></button>
-      </div>
-      <button class="roadlink" data-route="zukan"><span>駒の精図鑑</span><b id="zukanMeta"></b></button>
-      <div class="daily-quota" id="dailyQuota"></div>
+      <div class="rec-card"><div class="week" id="week"></div><div class="came" id="came"></div></div>
     </section>
 
     <section class="view" id="vJourney">
@@ -93,9 +78,11 @@
     <section class="view" id="vMatchSetup">
       <div class="logo">AI<b>対局</b></div>
       <p class="lead"><b>AIと一局。</b>一手ごとにエンジンが評価し、好手ほど決め技が派手に決まる。</p>
-      <div class="sec-h">相手の強さ</div>
+      <div class="seg" id="modeSeg"><button data-v="hira" class="on">平手</button><button data-v="hc">駒落ち</button></div>
+      <p class="lead hc-lead" id="hcLead" hidden><b>駒落ち：</b>相手（上手）が駒を減らして指す、昔からの入門のしかた。相手が先に指す。勝てたら、落とす駒を減らしていこう。</p>
+      <div class="sec-h" id="levelHead">相手の強さ</div>
       <div class="levels" id="levelList"></div>
-      <div class="sec-h">手番</div>
+      <div class="sec-h" id="sideHead">手番</div>
       <div class="seg" id="sideSeg"><button data-v="r" class="on">振り駒</button><button data-v="0">先手</button><button data-v="1">後手</button></div>
       <button class="cta" id="matchStart">対局開始</button>
       <p class="note" id="engNote"></p>
@@ -140,6 +127,7 @@
       <div class="menu">
         <button class="btn" data-route="note"><span class="rec" id="recNote"></span><div class="t">まちがいノート ›</div><div class="d">間違えた問題を盤で見返す。正解の手順も1手ずつ再生できる</div></button>
         <button class="btn" data-tsume="rev"><span class="rec" id="recRev"></span><div class="t">復習</div><div class="d">間違えた問題だけを、まとめて解き直す</div></button>
+        <button class="btn" id="adventureDojo" type="button"><div class="t">ふーと60秒冒険</div><div class="d">はじめての冒険を、もう一度</div></button>
         <button class="btn" data-route="zukan"><span class="rec" id="recZukan"></span><div class="t">駒の精図鑑 ›</div><div class="d">出会った駒の精たち。成らせると覚醒した姿に会える</div></button>
       </div>
     </section>
@@ -186,6 +174,8 @@
 
     <!-- 設定 -->
     <section class="view" id="vSettings">
+      <div class="sec-h">目標</div>
+      <button class="goalcard" id="goalCard" type="button"></button>
       <div class="sec-h">盤と駒</div>
       <p class="lead skin-lead">気分に合わせて、盤の景色を着替えよう。</p>
       <div class="board-skins" role="group" aria-label="盤と駒のデザイン">
