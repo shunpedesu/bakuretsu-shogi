@@ -1279,6 +1279,6 @@
   if (window.Furi && save.settings.furi) Furi.set(true);
   /* キャラ画像が読み込めたら、ホームのカヤじいを差し替える */
   addEventListener('chars-ready', () => { if (cur === 'home') $('#kayaHome').innerHTML = Art.kaya(save.today.plan.every(p => save.today.done.includes(p.k + (p.id || '')) || (p.k === 'node' && save.road[p.id])) ? 'happy' : 'calm'); });
-  window.__app = { save: () => save, route, onboard, runPlacement, ROAD, ALLN, startMatch, openNode, get G() { return G; }, get T() { return T; }, get L() { return L; } };
+  window.__app = { toggleTester: () => { save.tester = !save.tester; persist(); return save.tester; }, save: () => save, route, onboard, runPlacement, ROAD, ALLN, startMatch, openNode, get G() { return G; }, get T() { return T; }, get L() { return L; } };
   const h = location.hash.slice(1); route(TITLES.hasOwnProperty(h) ? h : 'home');
 })();

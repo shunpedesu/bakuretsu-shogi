@@ -16,7 +16,17 @@
     d.style.cssText = `left:${x - w / 2}%;bottom:${y}%;width:${w}%;z-index:${y < 10 ? 3 : y < 30 ? 2 : 1};background-image:url("chars/${k}.webp");--d:${(i * 0.07).toFixed(2)}s;--b:${(1.6 + (i % 4) * 0.23).toFixed(2)}s`;
     crew.appendChild(d);
   });
-  if (window.RELEASE) document.getElementById('ttVer').textContent = '　Ver.' + RELEASE.version;
+  const ver = document.getElementById('ttVer');
+  const verText = () => '　Ver.' + (window.RELEASE ? RELEASE.version : '') + (window.__app && __app.save().tester ? '［テスターモード］' : '');
+  ver.textContent = verText();
+  /* テスターモード：バージョン表記を7回続けてタップで切りかえ（ここをタップしてもゲームは始まらない） */
+  let taps = 0, tapT = 0;
+  ver.addEventListener('click', e => {
+    e.stopPropagation();
+    const now = Date.now(); taps = now - tapT < 1500 ? taps + 1 : 1; tapT = now;
+    if (taps < 7 || !window.__app) return; taps = 0;
+    const on = __app.toggleTester(); ver.textContent = verText() + (on ? '　上限なしで使えます' : '　テスターモードを切りました');
+  });
   document.body.classList.add('titling');
   let gone = false;
   function start() {

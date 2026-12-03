@@ -778,4 +778,5 @@ body{word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 p,.lead,.bubble,.sh-d,.tip span,.d,.nt-tx .d,.quick-row small,.rank-note,#mbox p,.toast{text-wrap:pretty}
 h3,.sh-t,.btn .t,.cutin-t,.today-h b{text-wrap:balance}
 .stamp{white-space:nowrap}
-
+/* タイトル画面のバージョン表記（7回タップでテスターモード）：押しやすく */
+#ttVer{display:inline-block;padding:8px 6px;margin:-8px 0;cursor:pointer}
