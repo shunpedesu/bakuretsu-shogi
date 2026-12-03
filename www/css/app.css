@@ -154,6 +154,38 @@ body.focus .ranks span{padding-left:2px}
 .koma.go.arrive{animation:arriveG .22s ease-out}
 @keyframes arrive{from{transform:scale(1.35)}}
 @keyframes arriveG{from{transform:rotate(180deg) scale(1.35)}}
+/* 盤と駒の着せ替え。操作マークや駒の向きはどのデザインでも共通 */
+body[data-board-style="cute"] .bframe{background:#fff7fb;border-color:#a85170;box-shadow:4px 4px 0 #e8a9bf}
+body[data-board-style="cute"] .board{background:#fff0f4;border-color:#a85170}
+body[data-board-style="cute"] .cell{border-color:#e6bdca}
+body[data-board-style="cute"] .cell.dot::after{background:#bd6684;border-radius:50%;box-shadow:0 0 0 2px #fff0f4}
+body[data-board-style="cute"] .koma{background:linear-gradient(145deg,#fffefb,#f8dce8);color:#533444;filter:drop-shadow(1px 2px 0 #d99ab2)}
+body[data-board-style="cute"] .koma.pr{color:#c22c42;background:linear-gradient(145deg,#fff7e7,#ffc9a9)}
+body[data-board-style="cute"] .koma.ou{background:linear-gradient(145deg,#fff5cc,#f1cb77)}
+body[data-board-style="cute"] .hand{background:#fff4f8;border-color:#a85170}
+body[data-board-style="cute"] .files,body[data-board-style="cute"] .ranks{color:#a85170}
+body[data-board-style="cool"] .bframe{background:#101a2b;border-color:#c49d55;box-shadow:4px 4px 0 #273750}
+body[data-board-style="cool"] .board{background:#26364c;border-color:#d0b66d}
+body[data-board-style="cool"] .cell{border-color:#53647b}
+body[data-board-style="cool"] .cell.dot::after{background:#d8b964;border-radius:50%;box-shadow:0 0 0 2px #26364c}
+body[data-board-style="cool"] .koma{background:linear-gradient(145deg,#fff4d8,#d8c18b);color:#18253a;filter:drop-shadow(1px 2px 0 #080e18)}
+body[data-board-style="cool"] .koma.pr{color:#a52b2b;background:linear-gradient(145deg,#fff0c4,#e5a66a)}
+body[data-board-style="cool"] .koma.ou{background:linear-gradient(145deg,#fff0af,#d4a541)}
+body[data-board-style="cool"] .koma.go{background:linear-gradient(145deg,#435675,#1a2940);color:#fff1c8;filter:drop-shadow(1px 2px 0 #080e18)}
+body[data-board-style="cool"] .koma.go.pr{color:#ffb5a2}
+body[data-board-style="cool"] .hand{background:#1c2a40;border-color:#c49d55;color:#fff1d4}
+body[data-board-style="cool"] .files,body[data-board-style="cool"] .ranks{color:#e8d59c}
+body[data-board-style="cool"] .cell.last{background:rgba(255,183,81,.24)}
+body[data-board-style="cool"] .cell.m-pick{background:rgba(255,241,200,.2)}
+body[data-board-style="clean"] .bframe{background:#f4f6f1;border-color:#657468;box-shadow:3px 3px 0 #cbd4c9}
+body[data-board-style="clean"] .board{background:#f4f1e6;border-color:#657468}
+body[data-board-style="clean"] .cell{border-color:#c9cec2}
+body[data-board-style="clean"] .cell.dot::after{background:#88947f;border-radius:50%}
+body[data-board-style="clean"] .koma{background:#e7d8b8;color:#292b26;filter:drop-shadow(1px 1px 0 #b7aa8f)}
+body[data-board-style="clean"] .koma.pr{color:#a3312d;background:#f0d4b4}
+body[data-board-style="clean"] .koma.ou{background:#e9cf91}
+body[data-board-style="clean"] .hand{background:#ecefe8;border-color:#657468}
+body[data-board-style="clean"] .files,body[data-board-style="clean"] .ranks{color:#657468}
 .arrows{position:absolute;left:var(--bpl);top:var(--bpt);width:calc(var(--sq)*9 + 4px);height:calc(var(--sq)*9 + 4px);pointer-events:none;z-index:4}
 .arrow{stroke:var(--shu);stroke-width:2.2;stroke-linecap:round;opacity:.85}
 .adrop{fill:none;stroke:var(--shu);stroke-width:1.6}
@@ -332,6 +364,24 @@ body.fire .cutin-t{color:#ffc03a;text-shadow:3px 3px 0 #ff4a17}body.fire .cutin-
 body.fire .streak.lit{background:linear-gradient(180deg,#ffc03a,#ff4a17);color:#160a05;border-color:#ffc03a}
 body.fire .meter{background:#ff4a17}body.fire .meter i{background:#ffeccc}
 body.fire .chip.best{background:#ff4a17;border-color:#ff4a17;color:#fff}
+.skin-lead{margin:-8px 0 0;font-size:13px}
+.board-skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.board-skin{display:flex;min-height:132px;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;padding:8px;border:2px solid var(--line);border-radius:12px;background:var(--paper);text-align:left;box-shadow:0 3px 0 var(--line);transition:transform .12s,border-color .12s,box-shadow .12s}
+.board-skin:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.board-skin.on{border-color:var(--shu);box-shadow:0 3px 0 var(--shu),inset 0 0 0 1px var(--shu)}
+.board-skin b{font-size:13px;line-height:1.25}
+.board-skin small{font-size:10px;line-height:1.35;color:var(--muted)}
+.skin-preview{position:relative;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:49px;overflow:hidden;border:1px solid #657468;border-radius:4px;background-size:33.333% 33.333%;background-image:linear-gradient(to right,transparent calc(100% - 1px),#657468 calc(100% - 1px)),linear-gradient(to bottom,transparent calc(100% - 1px),#657468 calc(100% - 1px))}
+.skin-preview i{z-index:1;justify-self:center;align-self:center;width:12px;height:14px;display:grid;place-items:center;clip-path:polygon(50% 0,86% 16%,100% 100%,0 100%,14% 16%);background:#e7d8b8;color:#292b26;font:900 8px/1 serif;font-style:normal}
+.board-skin.cute .skin-preview{background-color:#fff0f4;background-image:linear-gradient(to right,transparent calc(100% - 1px),#e6bdca calc(100% - 1px)),linear-gradient(to bottom,transparent calc(100% - 1px),#e6bdca calc(100% - 1px))}
+.board-skin.cute .skin-preview i{background:#f8dce8;color:#533444}
+.board-skin.cool .skin-preview{border-color:#d0b66d;background-color:#26364c;background-image:linear-gradient(to right,transparent calc(100% - 1px),#53647b calc(100% - 1px)),linear-gradient(to bottom,transparent calc(100% - 1px),#53647b calc(100% - 1px))}
+.board-skin.cool .skin-preview i{background:#d8c18b;color:#18253a}
+.board-skin.clean .skin-preview{background-color:#f4f1e6}
+.board-skin .skin-preview i:nth-child(2){grid-column:2}
+.board-skin .skin-preview i:nth-child(3){grid-column:3}
+.board-skin .skin-preview i:nth-child(4){grid-column:1;grid-row:3}
+.board-skin .skin-preview i:nth-child(5){grid-column:3;grid-row:3}
 .themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .theme{border:3px solid var(--ink);padding:12px;text-align:left;box-shadow:4px 4px 0 var(--sh);min-height:86px;display:flex;flex-direction:column;justify-content:flex-end;font-weight:900;font-size:18px}
 .theme small{font-size:11px;font-weight:400;opacity:.85}
@@ -470,3 +520,88 @@ html.fire{background:#160a05}
 .dleft{display:inline-block;font-size:11px;color:var(--muted);margin-left:4px}
 body.fire .daily-quota{color:#8a7a60}body.fire .daily-quota b{color:#ede4cd}
 body.fire .prem-badge{background:#e84b2a}
+
+/* ===== Claudeの着せかえ3種（本格榧盤 kaya／白大理石 marble／ネオン neon） ===== */
+/* --- 本格榧盤：本物の将棋盤の木の色。王道の一局を --- */
+body[data-board-style="kaya"] .bwrap{--board:#e8c070;--muted:#5b3a12}
+body[data-board-style="kaya"] .bframe{background:#f3e3b8;border-color:#5b3a12;box-shadow:4px 4px 0 #3b2408}
+body[data-board-style="kaya"] .board{background:repeating-linear-gradient(91deg,rgba(150,95,20,.09) 0 1px,transparent 1px 7px),linear-gradient(180deg,#f0cd82,#e0b25e);border-color:#2a1a06}
+body[data-board-style="kaya"] .cell{border-color:rgba(40,25,5,.72)}
+body[data-board-style="kaya"] .cell.dot::after{background:#1e1204;border-radius:50%}
+body[data-board-style="kaya"] .koma{background:linear-gradient(170deg,#fbe7b3,#e9c77c);color:#141008;filter:drop-shadow(1px 2px 0 rgba(70,40,5,.45))}
+body[data-board-style="kaya"] .koma::after{box-shadow:inset 0 0 0 1.5px rgba(70,40,5,.85)}
+body[data-board-style="kaya"] .koma.pr{color:#c0151b}
+body[data-board-style="kaya"] .koma.ou{background:linear-gradient(170deg,#ffeebf,#e6bf6a)}
+body[data-board-style="kaya"] .koma.sel{filter:drop-shadow(0 4px 0 #3b2408)}
+body[data-board-style="kaya"] .hand{background:#f6e7c1;border-color:#5b3a12}
+body[data-board-style="kaya"] .files,body[data-board-style="kaya"] .ranks{color:#5b3a12}
+body[data-board-style="kaya"] .cell.last{background:rgba(192,21,27,.16)}
+
+/* --- 白大理石：白とグレーで、上品にすっきり --- */
+body[data-board-style="marble"] .bwrap{--board:#f4f4f2;--muted:#7b7f88}
+body[data-board-style="marble"] .bframe{background:#fafafa;border-color:#8c8f96;box-shadow:3px 3px 0 #d3d5da}
+body[data-board-style="marble"] .board{background:linear-gradient(115deg,transparent 40%,rgba(140,146,158,.2) 42%,transparent 45%),linear-gradient(35deg,transparent 62%,rgba(140,146,158,.15) 63%,transparent 66%),linear-gradient(160deg,transparent 20%,rgba(140,146,158,.12) 21%,transparent 23%),radial-gradient(ellipse at 25% 30%,#ffffff,#e9ebee);border-color:#6b6f78}
+body[data-board-style="marble"] .cell{border-color:#b8bcc4}
+body[data-board-style="marble"] .cell.dot::after{background:#6b6f78;border-radius:50%}
+body[data-board-style="marble"] .koma{background:linear-gradient(160deg,#ffffff,#e2e5ea);color:#23262d;filter:drop-shadow(0 2px 1px rgba(60,65,80,.3))}
+body[data-board-style="marble"] .koma::after{box-shadow:inset 0 0 0 1px #9aa0aa}
+body[data-board-style="marble"] .koma.pr{color:#b3263a}
+body[data-board-style="marble"] .koma.ou{background:linear-gradient(160deg,#fffdf4,#e6d9b0)}
+body[data-board-style="marble"] .koma.sel{filter:drop-shadow(0 4px 2px rgba(40,45,60,.45))}
+body[data-board-style="marble"] .hand{background:#f1f2f4;border-color:#8c8f96}
+body[data-board-style="marble"] .files,body[data-board-style="marble"] .ranks{color:#7b7f88}
+body[data-board-style="marble"] .cell.last{background:rgba(90,110,160,.16)}
+
+/* --- ネオン：暗い盤に光る線。自分はシアン、相手はマゼンタ --- */
+body[data-board-style="neon"] .bwrap{--board:#0c0820;--muted:#6fdcff}
+body[data-board-style="neon"] .bframe{background:#07060f;border-color:#21e6ff;box-shadow:0 0 0 1px #000,0 0 16px rgba(33,230,255,.45)}
+body[data-board-style="neon"] .board{background:radial-gradient(120% 100% at 50% 0%,#1d1240,#090616 70%);border-color:#21e6ff}
+body[data-board-style="neon"] .cell{border-color:rgba(33,230,255,.3)}
+body[data-board-style="neon"] .cell.dot::after{background:#ff3fd2;border-radius:50%;box-shadow:0 0 6px #ff3fd2}
+body[data-board-style="neon"] .koma{background:linear-gradient(160deg,#2b2452,#151030);color:#e9fbff;text-shadow:0 0 6px #21e6ff;filter:drop-shadow(0 0 4px rgba(33,230,255,.6));font-family:"Hiragino Sans","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif}
+body[data-board-style="neon"] .koma::after{box-shadow:inset 0 0 0 1.5px #21e6ff}
+body[data-board-style="neon"] .koma.go{color:#ffe6fa;text-shadow:0 0 6px #ff3fd2;filter:drop-shadow(0 0 4px rgba(255,63,210,.6))}
+body[data-board-style="neon"] .koma.go::after{box-shadow:inset 0 0 0 1.5px #ff3fd2}
+body[data-board-style="neon"] .koma.pr{color:#fff36b;text-shadow:0 0 8px #ffb800}
+body[data-board-style="neon"] .koma.ou{background:linear-gradient(160deg,#3d2e70,#1c1440)}
+body[data-board-style="neon"] .koma.sel{filter:drop-shadow(0 0 10px #21e6ff) drop-shadow(0 4px 0 #000)}
+body[data-board-style="neon"] .hand{background:#0d0a1f;border-color:#21e6ff}
+body[data-board-style="neon"] .hlab{color:#21e6ff}
+body[data-board-style="neon"] .hnone{color:#7f8bb0}
+body[data-board-style="neon"] .files,body[data-board-style="neon"] .ranks{color:#6fdcff}
+body[data-board-style="neon"] .cell.last{background:rgba(255,63,210,.22)}
+body[data-board-style="neon"] .cell.m-pick{background:rgba(33,230,255,.15)}
+body[data-board-style="neon"] .cell.m-pick::before{border-color:#21e6ff}
+body[data-board-style="neon"] .nt-mini{background:#0c0820;border-color:#21e6ff}
+body[data-board-style="neon"] .nt-mini i{color:#6fdcff}
+
+/* 設定カードの見本 */
+.board-skin.kayaban .skin-preview{border-color:#5b3a12;background-color:#e8c070;background-image:linear-gradient(to right,transparent calc(100% - 1px),rgba(40,25,5,.7) calc(100% - 1px)),linear-gradient(to bottom,transparent calc(100% - 1px),rgba(40,25,5,.7) calc(100% - 1px))}
+.board-skin.kayaban .skin-preview i{background:#f6dc9c;color:#141008}
+.board-skin.marble .skin-preview{border-color:#8c8f96;background-color:#f4f4f2;background-image:linear-gradient(to right,transparent calc(100% - 1px),#b8bcc4 calc(100% - 1px)),linear-gradient(to bottom,transparent calc(100% - 1px),#b8bcc4 calc(100% - 1px))}
+.board-skin.marble .skin-preview i{background:#fff;color:#23262d;box-shadow:inset 0 0 0 1px #9aa0aa}
+.board-skin.neon .skin-preview{border-color:#21e6ff;background-color:#0c0820;background-image:linear-gradient(to right,transparent calc(100% - 1px),rgba(33,230,255,.4) calc(100% - 1px)),linear-gradient(to bottom,transparent calc(100% - 1px),rgba(33,230,255,.4) calc(100% - 1px));box-shadow:0 0 6px rgba(33,230,255,.5)}
+.board-skin.neon .skin-preview i{background:#2b2452;color:#e9fbff;text-shadow:0 0 3px #21e6ff}
+
+/* ===== 駒の文字（body[data-koma-font] = fude / futo / maru）。どの盤とも組み合わせられる =====
+   フォントは駒の字だけを抜き出した小さなファイル（www/fonts、SIL OFL 1.1） */
+@font-face{font-family:"KomaFude";src:url(../fonts/koma-fude.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"KomaFuto";src:url(../fonts/koma-futo.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"KomaMaru";src:url(../fonts/koma-maru.woff2) format("woff2");font-display:swap}
+body[data-koma-font="fude"] .koma,body[data-koma-font="fude"] .skin-preview i,.koma-font.fude .kf-sample{font-family:"KomaFude",serif;font-weight:900}
+body[data-koma-font="futo"] .koma,body[data-koma-font="futo"] .skin-preview i,.koma-font.futo .kf-sample{font-family:"KomaFuto",sans-serif;font-weight:400}
+body[data-koma-font="maru"] .koma,body[data-koma-font="maru"] .skin-preview i,.koma-font.maru .kf-sample{font-family:"KomaMaru",sans-serif;font-weight:400}
+body[data-koma-font="futo"] .koma{font-size:calc(var(--sq)*.54)}
+/* 設定の選択ボタン */
+.koma-fonts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.koma-font{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 3px 0 var(--line)}
+.koma-font:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.koma-font.on{border-color:var(--shu);box-shadow:0 3px 0 var(--shu),inset 0 0 0 1px var(--shu)}
+.kf-sample{display:flex;gap:2px}
+.kf-sample i{font-style:normal;width:24px;height:28px;display:grid;place-items:center;padding-top:4px;font-size:15px;line-height:1;background:#f3e2bc;color:#15130f;clip-path:polygon(50% 0,86% 16%,100% 100%,0 100%,14% 16%)}
+.koma-font.std .kf-sample{font-weight:900}
+.koma-font b{font-size:12px}
+/* ネオン×極太は光がにじんで字がつぶれるので、光を細くする */
+body[data-board-style="neon"][data-koma-font="futo"] .koma{text-shadow:0 0 2px #21e6ff}
+body[data-board-style="neon"][data-koma-font="futo"] .koma.go{text-shadow:0 0 2px #ff3fd2}
+body[data-board-style="neon"][data-koma-font="futo"] .koma.pr{text-shadow:0 0 2px #ffb800}

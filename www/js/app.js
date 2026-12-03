@@ -14,7 +14,7 @@
 
   /* ---------- 保存（正本：localStorage の shogi-path-v1） ---------- */
   const KEY = 'shogi-path-v1';
-  const DEF = () => ({ v: 1, rank: 0, road: {}, streak: { n: 0, last: '', guard: 0 }, days: [], onb: '', today: { date: '', plan: [], done: [] }, xp: 0, games: [], tsume: { ta: 0, fam: {}, san: 0, miss: [], mlog: {} }, plan: '', stats: { v: 0, days: 0, solved: 0, grad: 0, games: 0, wins: 0, since: '', last: '' }, settings: { sound: true, judge: false, calm: false, theme: 'sumi', notify: false, ntime: '20:00', bgm: 'cool', furi: false }, loss: {}, daily: { date: '', road: 0, drill: 0, match: 0 }, premium: false });
+  const DEF = () => ({ v: 1, rank: 0, road: {}, streak: { n: 0, last: '', guard: 0 }, days: [], onb: '', today: { date: '', plan: [], done: [] }, xp: 0, games: [], tsume: { ta: 0, fam: {}, san: 0, miss: [], mlog: {} }, plan: '', stats: { v: 0, days: 0, solved: 0, grad: 0, games: 0, wins: 0, since: '', last: '' }, settings: { sound: true, judge: false, calm: false, theme: 'sumi', boardStyle: 'clean', komaFont: 'std', notify: false, ntime: '20:00', bgm: 'cool', furi: false }, loss: {}, daily: { date: '', road: 0, drill: 0, match: 0 }, premium: false });
   function merge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; } return a; }
   let save = DEF();
   try { const raw = localStorage.getItem(KEY); if (raw) save = merge(DEF(), JSON.parse(raw)); } catch (e) { try { localStorage.setItem(KEY + '-broken-' + Date.now(), localStorage.getItem(KEY) || ''); } catch (e2) { } }
@@ -1085,9 +1085,24 @@
     const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = fire ? '#160a05' : '#fffcf5';
     $$('.theme').forEach(b => b.classList.toggle('on', b.dataset.theme === save.settings.theme));
   }
+  function applyBoardStyle() {
+    const styles = ['cute', 'cool', 'clean', 'kaya', 'marble', 'neon'];
+    if (!styles.includes(save.settings.boardStyle)) save.settings.boardStyle = 'clean';
+    document.body.dataset.boardStyle = save.settings.boardStyle;
+    $$('.board-skin').forEach(b => { const on = b.dataset.boardStyle === save.settings.boardStyle; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function applyKomaFont() {
+    if (!['std', 'fude', 'futo', 'maru'].includes(save.settings.komaFont)) save.settings.komaFont = 'std';
+    if (save.settings.komaFont === 'std') delete document.body.dataset.komaFont; else document.body.dataset.komaFont = save.settings.komaFont;
+    $$('.koma-font').forEach(b => { const on = b.dataset.komaFont === save.settings.komaFont; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  $$('.koma-font').forEach(b => b.onclick = () => { save.settings.komaFont = b.dataset.komaFont; persist(); applyKomaFont(); FX.sfx('tap', 3); });
+  $$('.board-skin').forEach(b => b.onclick = () => { save.settings.boardStyle = b.dataset.boardStyle; persist(); applyBoardStyle(); FX.sfx('tap', 3); });
   $$('.theme').forEach(b => b.onclick = () => { save.settings.theme = b.dataset.theme; persist(); applyTheme(); FX.sfx(b.dataset.theme === 'fire' ? 'boom' : 'tap', 3); if (b.dataset.theme === 'fire') { const r = b.getBoundingClientRect(); FX.boom(r.left + r.width / 2, r.top + r.height / 2, 3, '燃えろ！', 60); } });
   function settingsUI() {
     applyTheme();
+    applyBoardStyle();
+    applyKomaFont();
     const nav = window.Notify && Notify.available();
     $('#setNotify').checked = !!save.settings.notify && nav; $('#setNotify').disabled = !nav;
     $('#notifyNote').textContent = nav ? '決まった時間にカヤじいが声をかける' : 'iPhoneアプリ版で使えます';
@@ -1130,7 +1145,7 @@
 
 
   /* ---------- 起動 ---------- */
-  FX.setSound(save.settings.sound); document.body.classList.toggle('calm', save.settings.calm); applyTheme();
+  FX.setSound(save.settings.sound); document.body.classList.toggle('calm', save.settings.calm); applyTheme(); applyBoardStyle(); applyKomaFont();
   if (window.Notify) Notify.sync(save);
   if (window.Furi && save.settings.furi) Furi.set(true);
   /* キャラ画像が読み込めたら、ホームのカヤじいを差し替える */

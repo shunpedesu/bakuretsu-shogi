@@ -169,13 +169,25 @@
 
     <!-- 設定 -->
     <section class="view" id="vSettings">
+      <div class="sec-h">盤と駒</div>
+      <p class="lead skin-lead">気分に合わせて、盤の景色を着替えよう。</p>
+      <div class="board-skins" role="group" aria-label="盤と駒のデザイン">
+        <button class="board-skin cute" data-board-style="cute" type="button" aria-pressed="false"><span class="skin-preview" aria-hidden="true"><i>歩</i><i>銀</i><i>王</i><i>金</i><i>桂</i></span><b>ふんわり桜</b><small>桃色とミルク色で、やさしく</small></button>
+        <button class="board-skin cool" data-board-style="cool" type="button" aria-pressed="false"><span class="skin-preview" aria-hidden="true"><i>飛</i><i>角</i><i>玉</i><i>銀</i><i>金</i></span><b>夜ふかし勝負</b><small>深い紺と金で、きりっと</small></button>
+        <button class="board-skin clean" data-board-style="clean" type="button" aria-pressed="false"><span class="skin-preview" aria-hidden="true"><i>歩</i><i>桂</i><i>王</i><i>金</i><i>銀</i></span><b>すっきり木目</b><small>明るい木肌で、見やすく</small></button>
+        <button class="board-skin kayaban" data-board-style="kaya" type="button" aria-pressed="false"><span class="skin-preview" aria-hidden="true"><i>飛</i><i>角</i><i>王</i><i>金</i><i>銀</i></span><b>本格榧盤</b><small>本物の将棋盤の木の色で、王道の一局を</small></button>
+        <button class="board-skin marble" data-board-style="marble" type="button" aria-pressed="false"><span class="skin-preview" aria-hidden="true"><i>香</i><i>銀</i><i>玉</i><i>金</i><i>歩</i></span><b>白大理石</b><small>白とグレーで、上品に落ち着いて</small></button>
+        <button class="board-skin neon" data-board-style="neon" type="button" aria-pressed="false"><span class="skin-preview" aria-hidden="true"><i>龍</i><i>桂</i><i>王</i><i>馬</i><i>歩</i></span><b>ネオン</b><small>光る線で、ゲームらしく熱く</small></button>
+      </div>
+      <div class="sec-h">駒の文字</div>
+      <div class="koma-fonts" role="group" aria-label="駒の文字"><button class="koma-font std" data-koma-font="std" type="button" aria-pressed="false"><span class="kf-sample" aria-hidden="true"><i>王</i><i>飛</i></span><b>いつもの</b></button><button class="koma-font fude" data-koma-font="fude" type="button" aria-pressed="false"><span class="kf-sample" aria-hidden="true"><i>王</i><i>飛</i></span><b>筆文字</b></button><button class="koma-font futo" data-koma-font="futo" type="button" aria-pressed="false"><span class="kf-sample" aria-hidden="true"><i>王</i><i>飛</i></span><b>極太</b></button><button class="koma-font maru" data-koma-font="maru" type="button" aria-pressed="false"><span class="kf-sample" aria-hidden="true"><i>王</i><i>飛</i></span><b>丸文字</b></button></div>
       <div class="sec-h">テーマ</div>
       <div class="themes"><button class="theme sumi" data-theme="sumi">墨<small>紙と墨。落ち着いて指す</small></button><button class="theme honoo" data-theme="fire">炎<small>燃える爆裂モード</small></button></div>
       <div class="sets">
         <label class="set"><span>効果音</span><input type="checkbox" id="setSound"></label>
         <label class="set"><span>悪手・疑問手を知らせる<small>オフでも振り返りでは見られます</small></span><input type="checkbox" id="setJudge"></label>
         <label class="set"><span>ふりがな<small>将棋のことばや むずかしい漢字に読みをつける</small></span><input type="checkbox" id="setFuri"></label>
-        <label class="set"><span>プレイ中のBGM<small>和楽器の曲。選ぶと少し試し聴きできる</small></span><select id="setBgm"><option value="cool">かっこいい（三味線と太鼓）</option><option value="calm">のんびり（雅楽と琴）</option><option value="hype">ドーパミン（祭り太鼓）</option><option value="off">なし</option></select></label>
+        <label class="set"><span>プレイ中のBGM<small>選ぶと少し試し聴きできる</small></span><select id="setBgm"><option value="cool">かっこいい「死闘」</option><option value="calm">じっくり「布陣」</option><option value="hype">ドーパミン「必殺」</option><option value="off">なし</option></select></label>
         <label class="set"><span>演出をひかえめにする</span><input type="checkbox" id="setCalm"></label>
         <label class="set"><span>毎日の稽古のお知らせ<small id="notifyNote">決まった時間にカヤじいが声をかける</small></span><input type="checkbox" id="setNotify"></label>
         <label class="set" id="ntimeRow"><span>お知らせの時間</span><select id="setNtime"><option>07:00</option><option>12:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></label>
