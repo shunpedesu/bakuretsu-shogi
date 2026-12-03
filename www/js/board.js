@@ -6,7 +6,8 @@
   function komaEl(v, viewer, opt) {
     const t = Math.abs(v), mine = (v > 0 ? 0 : 1) === viewer, d = document.createElement('div');
     d.className = 'koma' + (mine ? '' : ' go') + (t >= 9 ? ' pr' : '') + (t === 8 ? ' ou' : '');
-    d.textContent = t === 8 ? (mine ? '王' : '玉') : S.KANJI[t];
+    /* 文字は span に入れて縦長に整える（駒の幅からはみ出さないように） */
+    const g = document.createElement('span'); g.className = 'kj'; g.textContent = t === 8 ? (mine ? '王' : '玉') : S.KANJI[t]; d.appendChild(g);
     d.dataset.letter = ['', 'P','L','N','S','G','B','R','K','+P','+L','+N','+S','+B','+R'][t];
     if (opt && opt.ghost) d.classList.add('ghost');
     return d;
@@ -21,7 +22,7 @@
     this.grid = document.createElement('div'); this.grid.className = 'board';
     this.fileRow = document.createElement('div'); this.fileRow.className = 'files';
     this.rankCol = document.createElement('div'); this.rankCol.className = 'ranks';
-    this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); this.svg.setAttribute('class', 'arrows'); this.svg.setAttribute('viewBox', '0 0 90 90');
+    this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); this.svg.setAttribute('class', 'arrows'); this.svg.setAttribute('viewBox', '0 0 90 90'); this.svg.setAttribute('preserveAspectRatio', 'none');
     this.handBot = document.createElement('div'); this.handBot.className = 'hand bot';
     this.cells = [];
     for (let i = 0; i < 81; i++) {

@@ -111,17 +111,21 @@
   let fitQ = 0;
   function fitBoard() {
     const body = document.body, view = $('.view.on'), bw = view && view.querySelector('.bwrap');
-    if (!FOCUS[cur] || !bw || !bw.offsetParent) { body.style.removeProperty('--sq'); return; }
+    if (!FOCUS[cur] || !bw || !bw.offsetParent) { body.style.removeProperty('--sq'); body.style.removeProperty('--kr'); return; }
     const main = $('main'), cs = getComputedStyle(main), frame = bw.querySelector('.bframe'), grid = bw.querySelector('.board');
     const set = q => { q = Math.max(26, Math.min(64, Math.floor(q * 4) / 4)); body.style.setProperty('--sq', q + 'px'); return q; };
     const availW = main.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 2; /* 2px は影のぶん */
     const sq0 = parseFloat(getComputedStyle(grid).gridTemplateColumns) || 40;
     let q = set((availW - (frame.offsetWidth - sq0 * 9)) / 9);
+    /* マスは将棋ウォーズや本物の盤のように縦長（縦＝横×1.1）。縦が足りないときは、まず縦長をゆるめ、それでも足りなければマスを縮める */
+    let kr = 1.1; const setK = k => { kr = Math.max(1, Math.min(1.1, Math.floor(k * 100) / 100)); body.style.setProperty('--kr', kr); return kr; };
+    setK(1.1);
     if (FIT_H[cur]) {
       const vh = (window.visualViewport ? visualViewport.height : innerHeight);
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < 5; i++) {
         const used = main.getBoundingClientRect().top + scrollY + parseFloat(cs.paddingTop) + view.offsetHeight + parseFloat(cs.paddingBottom);
         const over = used - vh; if (over <= 1) break;
+        if (kr > 1) { setK(kr - (over + 2) / (9 * q)); continue; }
         const per = Math.max(9, (bw.offsetHeight - 40) / q); /* 1マス縮めると盤＋駒台がどれだけ低くなるか */
         q = set(q - over / per - 0.25);
       }

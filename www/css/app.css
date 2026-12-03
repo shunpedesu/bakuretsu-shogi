@@ -159,10 +159,10 @@ body.focus .ranks span{padding-left:2px}
 /* 盤 */
 .bwrap{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:fit-content;max-width:100%;margin:0 auto}
 .bframe{--bpt:16px;--bpr:20px;--bpl:8px;position:relative;padding:var(--bpt) var(--bpr) 6px var(--bpl);background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--sh)}
-.board{display:grid;grid-template-columns:repeat(9,var(--sq));grid-template-rows:repeat(9,var(--sq));border:2px solid #15130f;background:var(--board)}
+.board{display:grid;grid-template-columns:repeat(9,var(--sq));grid-template-rows:repeat(9,var(--sqh));border:2px solid #15130f;background:var(--board)}
 .files{position:absolute;top:1px;left:calc(var(--bpl) + 2px);display:grid;grid-template-columns:repeat(9,var(--sq));font-size:10px;font-family:system-ui;color:var(--muted);text-align:center}
-.ranks{position:absolute;right:3px;top:calc(var(--bpt) + 2px);display:grid;grid-template-rows:repeat(9,var(--sq));font-size:10px;color:var(--muted);align-items:center}
-.cell{position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line);width:var(--sq);height:var(--sq);touch-action:manipulation}
+.ranks{position:absolute;right:3px;top:calc(var(--bpt) + 2px);display:grid;grid-template-rows:repeat(9,var(--sqh));font-size:10px;color:var(--muted);align-items:center}
+.cell{position:relative;border-right:1px solid var(--line);border-bottom:1px solid var(--line);width:var(--sq);height:var(--sqh);touch-action:manipulation}
 .cell:nth-child(9n){border-right:none}.cell:nth-child(n+73){border-bottom:none}
 .cell.dot::after{content:"";position:absolute;width:5px;height:5px;background:#15130f;border-radius:50%;right:-3px;bottom:-3px;z-index:2}
 .cell.last{background:rgba(207,42,31,.14)}
@@ -178,7 +178,7 @@ body.focus .ranks span{padding-left:2px}
 .cell.m-ans{background:rgba(207,42,31,.28);outline:3px solid var(--shu);outline-offset:-3px}
 .cell.m-q{background:rgba(207,42,31,.18);outline:3px solid var(--shu);outline-offset:-3px;animation:qb .8s infinite alternate}
 @keyframes qb{to{outline-color:transparent}}
-.koma{position:absolute;inset:1% 2%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--sq)*.68);line-height:1;background:var(--koma);clip-path:polygon(50% 0,86% 16%,100% 100%,0 100%,14% 16%);padding-top:9%;transition:transform .12s;z-index:2;color:#15130f}
+.koma{position:absolute;inset:4% 10% 3%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--sqh)*.6);line-height:1;background:var(--koma);clip-path:polygon(50% 0,85% 19%,100% 100%,0 100%,15% 19%);padding-top:15%;transition:transform .12s;z-index:2;color:#15130f}
 .koma::after{content:"";position:absolute;inset:0;clip-path:inherit;box-shadow:inset 0 0 0 2px #15130f;pointer-events:none}
 .koma.go{transform:rotate(180deg)}
 .koma.pr{color:var(--shu)}
@@ -222,7 +222,7 @@ body[data-board-style="clean"] .koma.pr{color:#a3312d;background:#f0d4b4}
 body[data-board-style="clean"] .koma.ou{background:#e9cf91}
 body[data-board-style="clean"] .hand{background:#ecefe8;border-color:#657468}
 body[data-board-style="clean"] .files,body[data-board-style="clean"] .ranks{color:#657468}
-.arrows{position:absolute;left:var(--bpl);top:var(--bpt);width:calc(var(--sq)*9 + 4px);height:calc(var(--sq)*9 + 4px);pointer-events:none;z-index:4}
+.arrows{position:absolute;left:var(--bpl);top:var(--bpt);width:calc(var(--sq)*9 + 4px);height:calc(var(--sqh)*9 + 4px);pointer-events:none;z-index:4}
 .arrow{stroke:var(--shu);stroke-width:2.2;stroke-linecap:round;opacity:.85}
 .adrop{fill:none;stroke:var(--shu);stroke-width:1.6}
 .hand{width:auto;display:flex;align-items:center;gap:3px;min-height:calc(var(--sq) * .9 + 8px);padding:3px 6px;border:2px solid var(--ink);background:var(--tone);overflow-x:auto}
@@ -627,7 +627,7 @@ body[data-board-style="neon"] .nt-mini i{color:#6fdcff}
 body[data-koma-font="fude"] .koma,body[data-koma-font="fude"] .skin-preview i,.koma-font.fude .kf-sample{font-family:"KomaFude",serif;font-weight:900}
 body[data-koma-font="futo"] .koma,body[data-koma-font="futo"] .skin-preview i,.koma-font.futo .kf-sample{font-family:"KomaFuto",sans-serif;font-weight:400}
 body[data-koma-font="maru"] .koma,body[data-koma-font="maru"] .skin-preview i,.koma-font.maru .kf-sample{font-family:"KomaMaru",sans-serif;font-weight:400}
-body[data-koma-font="futo"] .koma{font-size:calc(var(--sq)*.62)}
+body[data-koma-font="futo"] .koma{font-size:calc(var(--sqh)*.56)}
 /* 設定の選択ボタン */
 .koma-fonts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .koma-font{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:2px solid var(--line);border-radius:12px;background:var(--paper);box-shadow:0 3px 0 var(--line)}
@@ -668,3 +668,27 @@ body.focus main{padding-left:1px;padding-right:1px}
 .rank-how{text-align:left;font-size:14px;line-height:1.7;margin:6px 0;padding-left:1.4em}
 .rank-note{font-size:13px;line-height:1.6;margin:0;border-left:3px solid var(--shu);padding-left:8px}
 .linkbtn{color:var(--shu);font-weight:700;text-decoration:underline;margin-left:4px}
+/* ===== 駒の形と輪郭（2026-12-03）=====
+   形：将棋ウォーズのように縦長（マスの幅の約8割・高さの約9割）、肩を高めに。
+   輪郭：これまでは四角い枠線を五角形で切り抜いていたため、斜めの屋根と肩に線が出ていなかった。
+   いまは「駒の形いっぱいを輪郭の色で塗る → 一回り小さい同じ形を駒の色で塗る」の2層で、全部の辺に線を出す。
+   下側を少し太くして厚みを出す。輪郭の色は盤ごとに --kedge で変える */
+.koma{--kedge:#15130f;box-shadow:inset 0 0 0 999px var(--kedge);isolation:isolate}
+.koma::after{content:"";position:absolute;inset:2px 2px 3.5px;background:inherit;clip-path:inherit;z-index:-1;box-shadow:none!important;pointer-events:none}
+.hp .koma{inset:5% 15% 4%}
+body[data-board-style="cute"] .koma{--kedge:#7d3551}
+body[data-board-style="cool"] .koma{--kedge:#15130f}
+body[data-board-style="cool"] .koma.go{--kedge:#d0b66d}
+body[data-board-style="clean"] .koma{--kedge:#4e5a50}
+body[data-board-style="kaya"] .koma{--kedge:#3b2408}
+body[data-board-style="marble"] .koma{--kedge:#5f646e}
+body[data-board-style="neon"] .koma{--kedge:#21e6ff}
+body[data-board-style="neon"] .koma.go{--kedge:#ff3fd2}
+/* 駒の文字：将棋ウォーズのように縦長に。幅を詰めて、輪郭に重ならないようにする */
+.koma .kj{display:inline-block;transform:scale(.84,1.06);transform-origin:50% 60%}
+/* マスの縦横：--sqh＝縦。ふだんは正方形、対局・問題・レッスン中は縦長（--kr は fitBoard が 1〜1.1 で決める） */
+body{--sqh:calc(var(--sq) * var(--kr, 1))}
+body.focus{--kr:1.1}
+/* 対局中は盤の枠を細くして、端までマスに */
+body.focus .bframe{--bpt:1px;--bpr:1px;--bpl:1px}
+
