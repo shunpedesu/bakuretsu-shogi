@@ -10,9 +10,9 @@ const cdir = path.join(R, 'chars'), wdir = path.join(R, 'www/chars'); fs.mkdirSy
 const files = fs.existsSync(cdir) ? fs.readdirSync(cdir).filter(f => /\.(png|jpe?g|webp)$/i.test(f) && fs.statSync(path.join(cdir, f)).isFile()) : [];
 for (const f of files) fs.copyFileSync(path.join(cdir, f), path.join(wdir, f));
 fs.writeFileSync(path.join(wdir, 'manifest.json'), JSON.stringify(files));
-/* BGMの差し替え曲：audio/bgm_<cool|calm|hype>.mp3 などを置けば www/audio へ（無ければ合成音で流れる） */
+/* BGMの差し替え曲：audio/bgm_<cool|calm|hype>.<mp3|m4a|ogg|wav> */
 const adir = path.join(R, 'audio'), wa = path.join(R, 'www/audio'); fs.mkdirSync(wa, { recursive: true });
-const aud = fs.existsSync(adir) ? fs.readdirSync(adir).filter(f => /^bgm_\w+\.(mp3|m4a|ogg)$/i.test(f)) : [];
+const aud = fs.existsSync(adir) ? fs.readdirSync(adir).filter(f => /^bgm_\w+\.(mp3|m4a|ogg|wav)$/i.test(f)) : [];
 for (const f of aud) fs.copyFileSync(path.join(adir, f), path.join(wa, f));
 fs.writeFileSync(path.join(wa, 'manifest.json'), JSON.stringify(aud));
 console.log('www を更新しました（キャラ画像 ' + files.length + ' 枚・差し替え曲 ' + aud.length + ' 曲）');

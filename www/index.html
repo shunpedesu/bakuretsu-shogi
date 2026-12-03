@@ -38,6 +38,15 @@
         <div class="kaya" id="kayaHome"></div>
         <div class="bubble" id="kayaSay">よう来た。今日も一手ずつじゃ。</div>
       </div>
+      <div class="today quick-today">
+        <div class="today-h"><b id="quickTitle">今日の一手</b><span>約30秒</span></div>
+        <p id="quickStory">ふーが、一緒に遊びたがっている。</p>
+        <button class="cta" id="quickGo">一手だけ、あそぶ</button>
+        <p class="quick-note" id="quickMemory"></p>
+        <small id="tomorrowStory"></small>
+        <button class="ghostbtn sm" id="adventureReplay">ふーと60秒冒険</button>
+        <button class="ghostbtn sm" id="resumeLesson" hidden>保存した稽古のつづき</button>
+      </div>
       <div class="today">
         <div class="today-h"><b>今日の稽古</b><span id="todayMeta">約10分</span></div>
         <ol class="steps" id="todaySteps"></ol>
@@ -55,6 +64,14 @@
       <div class="daily-quota" id="dailyQuota"></div>
     </section>
 
+    <section class="view" id="vJourney">
+      <div class="lhead"><button class="ghostbtn" id="journeyExit">保存してホーム</button><select id="journeyLanguage" aria-label="冒険の言語 / Adventure language"><option value="ja">日本語</option><option value="en">English</option></select></div>
+      <div class="today-h"><b id="journeyTitle"></b><span id="journeyCount"></span></div>
+      <div class="journey-talk"><div id="journeyFace"></div><p id="journeyMessage" aria-live="polite"></p></div>
+      <small id="journeyGuide"></small>
+      <div id="journeyBoard"></div>
+      <div class="lactions"><button class="ghostbtn" id="journeyHint">ヒント</button><button class="cta" id="journeyNext" hidden>つぎへ</button></div>
+    </section>
     <!-- 初段への道 -->
     <section class="view" id="vRoad">
       <div class="logo">初段への<b>道</b></div>
@@ -229,6 +246,8 @@
 <script src="js/notify.js"></script>
 <script src="js/bgm.js"></script>
 <script src="js/furi.js"></script>
+<script src="js/journey-state.js"></script>
+<script src="js/journey.js"></script>
 <script src="js/app.js"></script>
 <script src="js/title.js"></script>
 </body>

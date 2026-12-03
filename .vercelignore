@@ -1,0 +1,16 @@
+# Only upload the app and inputs needed by tools/build_www.js.
+/*
+!/www/
+!/src/
+!/data/
+!/chars/
+!/audio/
+!/tools/
+!/package.json
+!/vercel.json
+/tools/*
+!/tools/build_www.js
+/chars/drafts/
+/chars/reference/
+/audio/_old/
+/data/gen/

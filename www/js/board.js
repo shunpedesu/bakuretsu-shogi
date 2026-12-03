@@ -7,6 +7,7 @@
     const t = Math.abs(v), mine = (v > 0 ? 0 : 1) === viewer, d = document.createElement('div');
     d.className = 'koma' + (mine ? '' : ' go') + (t >= 9 ? ' pr' : '') + (t === 8 ? ' ou' : '');
     d.textContent = t === 8 ? (mine ? '王' : '玉') : S.KANJI[t];
+    d.dataset.letter = ['', 'P','L','N','S','G','B','R','K','+P','+L','+N','+S','+B','+R'][t];
     if (opt && opt.ghost) d.classList.add('ghost');
     return d;
   }
@@ -51,6 +52,7 @@
       const c = this.cellOf(sq); c.innerHTML = ''; c.className = 'cell' + (c.classList.contains('dot') ? ' dot' : '');
       const r = (sq / 9) | 0, cc = sq % 9; if ((r === 2 || r === 5) && (cc === 2 || cc === 5)) c.classList.add('dot');
       const val = pos.b[sq];
+      c.setAttribute('aria-label', (9 - sq % 9) + '筋' + (((sq / 9) | 0) + 1) + '段 ' + (val ? ((val > 0 ? 0 : 1) === v ? '自分の' : '相手の') + S.NAME[Math.abs(val)] : '空きマス'));
       if (val) { const k = komaEl(val, v); if (st.sel && st.sel.from === sq) k.classList.add('sel'); if (st.arrive === sq) k.classList.add('arrive'); c.appendChild(k); }
       if (st.last && st.last.includes(sq)) c.classList.add('last');
       if (st.marks && st.marks[sq]) c.classList.add('m-' + st.marks[sq]);
@@ -96,6 +98,9 @@
     return new Promise(res => {
       const o = document.getElementById('promo'), y = document.getElementById('pYes'), n = document.getElementById('pNo');
       y.textContent = S.KANJI[S.promote(t)]; n.textContent = S.KANJI[t]; o.classList.add('on');
+      const en = document.querySelector('#vJourney.on') && document.body.dataset.journeyLanguage === 'en';
+      o.querySelector('.pq').textContent = en ? 'Promote this piece?' : '成りますか？';
+      if(en){ y.textContent += ' · Yes'; n.textContent += ' · No'; }
       /* 盤をタップした指が離れたときの click が、出たばかりのこの画面に当たって閉じてしまわないよう、少しのあいだ受け付けない */
       const t0 = performance.now(), ready = () => performance.now() - t0 > 450;
       const done = v => { o.classList.remove('on'); res(v); };

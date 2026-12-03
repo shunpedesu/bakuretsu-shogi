@@ -1,4 +1,17 @@
 /* 墨と紙。白黒マンガの手ざわりに、朱を一点だけ */
+.journey-talk{display:flex;align-items:center;gap:12px;min-height:70px}
+#journeyFace{width:68px;height:68px;flex:none}
+#journeyMessage{margin:0;font-size:17px;font-weight:700;line-height:1.5}
+#journeyGuide{font-size:11px;line-height:1.5;color:var(--muted)}
+#journeyLanguage{margin-left:auto;min-height:38px;max-width:110px;background:var(--paper);color:var(--ink)}
+.quick-today p{margin:8px 0;line-height:1.5}
+.quick-today small{display:block;font-size:12px;line-height:1.6;color:var(--muted)}
+.quick-today .quick-note{font-size:12px;color:var(--shu)}
+.quick-today .ghostbtn{margin-top:8px}
+#vJourney .lactions{min-height:46px}
+#vJourney [hidden]{display:none!important}
+body[data-journey-language="en"] #vJourney .koma::before{content:attr(data-letter);position:absolute;top:18%;left:15%;font:700 8px/1 system-ui}
+#resumeLesson[hidden]{display:none}
 :root{
   --ink:#15130f;--paper:#fffcf5;--sh:#15130f;--board:#fbf3df;--glow:none;--shu:#cf2a1f;--koma:#f3e2bc;--tone:#ece5d4;--line:#3a352c;--muted:#6b6356;--gold:#c8961e;
   --w:min(100vw,480px);

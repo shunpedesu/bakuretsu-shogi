@@ -18,6 +18,7 @@
   function merge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; } return a; }
   let save = DEF();
   try { const raw = localStorage.getItem(KEY); if (raw) save = merge(DEF(), JSON.parse(raw)); } catch (e) { try { localStorage.setItem(KEY + '-broken-' + Date.now(), localStorage.getItem(KEY) || ''); } catch (e2) { } }
+  JourneyState.migrate(save);
   /* 「ここまで来た」の累計。前からのデータで分かる分は引き継ぐ */
   if (!save.stats.v) { const st = save.stats, ds = save.days || [], gs = save.games || []; st.v = 1; st.days = Math.max(st.days, ds.length); st.since = st.since || ds[0] || ''; st.last = st.last || ds[ds.length - 1] || ''; st.games = Math.max(st.games, gs.length); st.wins = Math.max(st.wins, gs.filter(g => g.win).length); }
   let saveWarned = false;
@@ -91,9 +92,10 @@
 
   /* ---------- 画面 ---------- */
   const TITLES = { home: '爆裂将棋', road: '', match: '', tsume: '', fams: '', zukan: '', note: '', settings: '設定' };
-  const FOCUS = { lesson: 1, play: 1, review: 1, tsplay: 1, notecard: 1 };
+  const FOCUS = { journey: 1, lesson: 1, play: 1, review: 1, tsplay: 1, notecard: 1 };
   const VIEWS = { home: 'vHome', road: 'vRoad', lesson: 'vLesson', match: 'vMatchSetup', play: 'vMatch', review: 'vReview', tsume: 'vTsume', tsplay: 'vTsumePlay', settings: 'vSettings', fams: 'vFams', zukan: 'vZukan', note: 'vNote', notecard: 'vNoteCard' };
   let cur = '';
+  VIEWS.journey = 'vJourney';
   function show(v) {
     cur = v; $$('.view').forEach(e => e.classList.toggle('on', e.id === VIEWS[v]));
     document.body.classList.toggle('focus', !!FOCUS[v]);
@@ -105,7 +107,7 @@
     if (window.Bgm) { if (FOCUS[v] && save.settings.sound && (save.settings.bgm || 'cool') !== 'off') Bgm.play(save.settings.bgm || 'cool'); else if (!FOCUS[v]) Bgm.stop(); }
   }
   /* 盤を画面いっぱいに（将棋ウォーズのサイズ感）。対局・問題・レッスン中は、実際に空いている幅と高さから1マスの大きさを決める */
-  const FIT_H = { play: 1, lesson: 1, tsplay: 1, notecard: 1 };
+  const FIT_H = { journey: 1, play: 1, lesson: 1, tsplay: 1, notecard: 1 };
   let fitQ = 0;
   function fitBoard() {
     const body = document.body, view = $('.view.on'), bw = view && view.querySelector('.bwrap');
@@ -133,7 +135,7 @@
   function route(v) {
     FX.initAudio();
     if (v === 'home') homeUI(); if (v === 'road') roadUI(); if (v === 'match') setupUI(); if (v === 'tsume') tsumeMenuUI(); if (v === 'settings') settingsUI(); if (v === 'fams') famListUI(); if (v === 'zukan') zukanUI(); if (v === 'note') noteUI();
-    if (v === 'tsume' && !save.seenDojo && save.onb) { save.seenDojo = 1; persist(); setTimeout(dojoIntro, 350); }
+    /* 道場の説明は開始操作と競合しないメニュー内の案内にする。 */
     show(v);
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-route]'); if (b) { FX.sfx('tap'); route(b.dataset.route); } });
@@ -231,6 +233,15 @@
   function homeUI() {
     if (save.today.date !== dayKey()) planToday();
     topUI();
+    const j = save.journey, played = (j.daily[dayKey()] || []).includes('daily');
+    $('#quickTitle').textContent = played ? '今日も、一歩進めた！' : '今日の一手';
+    $('#quickStory').textContent = played ? (j.lastIndependent === dayKey() ? '今日は自分で見つけた一手がある。' : 'ヒントと一緒の一手も、ちゃんと力になる。') : '駒の精が、一緒に小さな勝負をしたがっている。';
+    $('#quickGo').textContent = played ? 'もう一度、あそぶ' : '一手だけ、あそぶ';
+    $('#quickMemory').textContent = '残った一歩：' + j.answers + '問' + (j.checkpoint ? '　稽古のつづきも保存中' : '');
+    $('#adventureReplay').textContent = j.stage>0 && j.stage<3 ? 'ふーとの冒険を再開' : 'ふーと60秒冒険';
+    $('#resumeLesson').hidden = !j.checkpoint;
+    const tomorrowIndex=Array.from(dayKey(new Date(Date.now()+86400000))).reduce((a,c)=>a+c.charCodeAt(0),0)%3;
+    $('#tomorrowStory').textContent = '明日は「' + ['歩の一歩','香の一直線','桂のジャンプ'][tomorrowIndex] + '」の小さな勝負。休んでも、ここで待っているよ。';
     const el = $('#todaySteps'); el.innerHTML = '';
     const plan = save.today.plan; let nowSet = false;
     plan.forEach((p, i) => {
@@ -347,6 +358,7 @@
     const c = Chars.C[k], pair = BASE[k] ? BASE[k] : Object.keys(BASE).find(x => BASE[x] === +k);
     const v = await modal('<div class="zk-big" style=\'' + zkPic(k) + '\'></div><h3>' + c.name + (c.moji ? '<small>「' + c.moji + '」</small>' : '') + '</h3><table class="zk-tbl">'
       + '<tr><th>性格</th><td>' + c.seikaku + '</td></tr><tr><th>動き</th><td>' + c.ugoki + '</td></tr><tr><th>必殺技</th><td><b>' + c.waza + '</b><br>' + c.wazaD + '</td></tr></table>'
+      + (save.journey.firsts[k] ? '<p>一緒に刻んだ最初の技：' + save.journey.firsts[k].skill + '<br>' + save.journey.firsts[k].date + '</p>' : '')
       + '<div class="zk-pair">' + (pair && met(pair) ? '<button data-v="p">' + (BASE[k] ? '成る前の姿' : '覚醒した姿') + '：' + Chars.C[pair].name + '</button>' : '') + '</div><div class="row2"><button class="cta" data-close>閉じる</button></div>');
     if (v === 'p') zukanCard(pair);
   }
@@ -362,9 +374,8 @@
       + '<button class="ghostbtn" data-v="rule">ルールは知っている<small>かんたんな実力判定で、ちょうどいい所から</small></button>'
       + '<button class="ghostbtn" data-v="play">対局したことがある<small>同じく実力判定。強ければ先の級から始められる</small></button></div>');
     save.onb = v || 'new'; persist();
-    await chooseGoal(true);
     if (v === 'rule' || v === 'play') return runPlacement();
-    route('home');
+    Journey.start('adventure');
   }
   async function runPlacement() {
     await tsReady;
@@ -422,7 +433,7 @@
   async function openNode(n, o) {
     o = o || {}; await tsReady;
     /* デイリー上限チェック（道ノード） */
-    if (!save.road[n.id] && !dailyUse('road')) { await dailyBlock('road'); return; }
+    if (!save.road[n.id] && !(save.journey.checkpoint && save.journey.checkpoint.id === n.id) && !dailyUse('road')) { await dailyBlock('road'); return; }
     const done = r => { if (o.today) markToday('node' + n.id); else markToday(null); };
     if (n.type === 'move') runMoveQuiz(n, done);
     else if (n.type === 'drop') runDropQuiz(n, done);
@@ -441,6 +452,10 @@
     const before = save.road[n.id] || 0; save.road[n.id] = Math.max(before, stars); save.xp += 10 * stars; persist();
     if (done) done();
     const firstTime = !before, nx = nextNode();
+    if (n.type === 'move') {
+      const mini = await modal('<h3>覚えた動きで、小さな勝負！</h3><p>いまの技を、すぐ盤で使ってみよう。約30秒。</p><div class="row2"><button class="cta" data-v="mini">ミニ対局で試す</button><button class="ghostbtn" data-close>関所の結果へ</button></div>');
+      if (mini === 'mini') { Journey.start('mini', Journey.tasks.find(t=>t.piece === n.pieces[n.pieces.length-1] && !t.mate && !t.promote) || Journey.tasks[0]); return 'dojo'; }
+    }
     FX.confetti(firstTime ? 60 : 20); FX.sfx('win');
     const v = await modal('<div class="kaya">' + Art.kaya('happy') + '</div><h3>' + (firstTime ? '関所突破！' : 'クリア！') + '</h3><div class="big">' + '★'.repeat(stars) + '</div><p>' + n.label + '</p><div class="row2">' + (nx ? '<button class="cta" data-v="next">次の関所へ：' + nx.label + '</button>' : '') + (dojoFor(n) ? '<button class="ghostbtn" data-v="dojo">道場でこの技をきたえる</button>' : '') + '<button class="ghostbtn" data-v="road">道にもどる</button></div>');
     if (v === 'dojo') { dojoFor(n)(); return 'dojo'; }
@@ -473,7 +488,7 @@
   const lb = new Board($('#lessonBoard'), { onSquare: sq => L && L.onSq && L.onSq(sq), onHand: t => L && L.onHand && L.onHand(t) });
   let L = null;
   function lessonFrame(n) { $('#lessonProg').style.width = '0%'; $('#lessonCombo').textContent = ''; $('#oxBtns').classList.remove('on'); $('.lactions', $('#vLesson')); show('lesson'); }
-  $('#lessonQuit').onclick = async () => { const v = await modal('<h3>稽古をやめますか？</h3><p>ここまでの答えは記録されません。</p><div class="row2"><button class="cta" data-v="stay">つづける</button><button class="ghostbtn" data-v="quit">やめる</button></div>'); if (v === 'quit') { L = null; route('road'); } };
+  $('#lessonQuit').onclick = async () => { const v = await modal('<h3>今日はここまで？</h3><p>答えた問題の成果は保存済み。動きの稽古は次の問題から再開できるぞ。</p><div class="row2"><button class="cta" data-v="stay">つづける</button><button class="ghostbtn" data-v="quit">保存してもどる</button></div>'); if (v === 'quit') { L = null; route('home'); } };
   function progress(i, n) { $('#lessonProg').style.width = Math.round(i / n * 100) + '%'; }
   function pieceIcon(t) { const w = document.createElement('span'); w.className = 'pk'; w.appendChild(komaEl(t, 0)); return w; }
   function setPrompt(html, t) { const p = $('#lessonPrompt'); p.innerHTML = ''; if (t) p.appendChild(pieceIcon(t)); const s = document.createElement('div'); s.innerHTML = html; p.appendChild(s); }
@@ -499,29 +514,37 @@
     return shuffle(qs);
   }
   function runMoveQuiz(n, done) {
-    const qs = moveQuestions(n.pieces); let i = 0, ok = 0, picks = new Set(), q = null, hinted = false;
+    const cp = save.journey.checkpoint;
+    const resume = cp && cp.id === n.id;
+    const qs = resume ? cp.qs.map(x => Object.assign({}, x, { p: S.fromSfen(x.s) })) : moveQuestions(n.pieces);
+    let i = resume ? cp.i : 0, ok = resume ? cp.ok : 0, picks = new Set(), q = null, hinted = false, answering = false;
+    const checkpoint = () => { save.journey.checkpoint = { id:n.id, i, ok, qs:qs.map(x => ({s:S.toSfen(x.p),sq:x.sq,t:x.t,ans:x.ans})) }; persist(); };
     lessonFrame(); $('#lessonCheck').hidden = false; $('#lessonHint').hidden = false; lb.setViewer(0);
     const draw = (extra) => lb.render(q.p, Object.assign({ marks: Object.assign({ [q.sq]: 'from' }, Object.fromEntries([...picks].map(s => [s, 'pick']))), noHands: true }, extra || {}));
     const next = () => {
       if (i >= qs.length) return finish();
-      q = qs[i]; L.q = q; picks = new Set(); hinted = false; progress(i, qs.length);
+      q = qs[i]; L.q = q; picks = new Set(); hinted = false; answering = false; checkpoint(); progress(i, qs.length);
       setPrompt((PNAME[q.t] || S.NAME[q.t]) + 'が1手で動けるマスを<br>ぜんぶタップ<small>' + (q.p.b.some((v, j) => v && j !== q.sq) ? '味方の駒には行けない。敵の駒は取れる' : 'まちがえたら、もう一度タップで取り消し') + '</small>', q.t);
       $('#lessonCheck').disabled = true; draw();
     };
     L = {
       onSq: sq => { if (sq === q.sq) return; FX.sfx('tap'); picks.has(sq) ? picks.delete(sq) : picks.add(sq); $('#lessonCheck').disabled = !picks.size; draw(); }
     };
-    $('#lessonHint').onclick = () => { if (hinted) return; hinted = true; const s = q.ans.find(a => !picks.has(a)); if (s != null) { picks.add(s); FX.sfx('tap'); draw(); $('#lessonCheck').disabled = false; } };
+    $('#lessonHint').onclick = () => { hinted = true; const s = q.ans.find(a => !picks.has(a)); if (s != null) { picks.add(s); FX.sfx('tap'); draw(); $('#lessonCheck').disabled = false; } const left = q.ans.filter(a => !picks.has(a)).length; setPrompt(left ? 'あと' + left + 'マスあるぞ。ヒントは何度でも使えるよ。' : '動けるマスがそろった！「これで決定」を押そう。', q.t); };
     $('#lessonCheck').onclick = async () => {
+      if (answering) return; answering = true;
       const ans = new Set(q.ans), good = [...picks].every(s => ans.has(s)) && picks.size === ans.size;
       const marks = {}; for (const s of ans) marks[s] = picks.has(s) ? 'ok' : 'miss'; for (const s of picks) if (!ans.has(s)) marks[s] = 'ng';
       marks[q.sq] = 'from'; lb.render(q.p, { marks, noHands: true });
       if (good) { ok++; const c = lb.center(q.sq); FX.soft(c.x, c.y); FX.sfx('good'); }
       else FX.sfx('miss');
+      journeyRecord('lesson-' + n.id + '-' + i, q.t, good ? '動けるマスを発見' : '動きを練習');
+      i++; checkpoint();
       await sheet(good, good ? 'その通り！' : '惜しい！', good ? PTIP[q.t] : '緑が正解、点線が見落とし、赤がまちがい。<br>' + PTIP[q.t]);
-      i++; next();
+      if (cur === 'lesson') next();
     };
     const finish = async () => {
+      save.journey.checkpoint = null; persist();
       progress(1, 1); const rate = ok / qs.length;
       if (rate >= .7) { const v = await clearNode(n, rate === 1 ? 3 : rate >= .85 ? 2 : 1, done); return afterLesson(v); }
       FX.sfx('lose'); const v = await modal('<div class="kaya">' + Art.kaya('calm') + '</div><h3>あと一歩じゃ</h3><p>' + ok + ' / ' + qs.length + ' 問正解。7割で突破じゃ。もう一度いこう。</p><div class="row2"><button class="cta" data-v="again">もう一度</button><button class="ghostbtn" data-v="road">道にもどる</button></div>');
@@ -535,6 +558,36 @@
     if (save.today.plan.some(p => !(save.today.done.includes(p.k + (p.id || '')) || (p.k === 'node' && save.road[p.id])))) return route('home');
     route(v === 'road' ? 'road' : 'home');
   }
+  function journeyRecord(id, piece, skill) {
+    const fresh = JourneyState.record(save, id, dayKey(), piece, skill);
+    if (fresh) { tally('solved'); markToday(null); }
+    if (piece === 9 && !met(9)) meetPromo({t:1,pr:true});
+    persist(); return fresh;
+  }
+  function rememberTechnique(piece, skill) {
+    if (!save.journey.firsts[piece]) save.journey.firsts[piece] = { date:dayKey(), skill };
+    persist();
+  }
+  function explainMove(board, before, m) {
+    const p = S.play(before,m), mover=before.side; p.side=mover;
+    const targets = [...new Set(S.pseudo(p).filter(x => x.from===m.to && before.b[x.to] && (before.b[x.to]>0?0:1)!==mover && Math.abs(before.b[x.to])>=4).map(x=>x.to))];
+    if(targets.length>=2) { board.drawArrows(targets.map(to=>({from:m.to,to}))); toast('二つの駒を同時に狙った！ 両取り'); rememberTechnique(m.t,'両取り'); }
+    else if(m.t===2 && !m.drop && Math.abs(m.from-m.to)>9) { toast('香の一直線！ 前へ何マスでも'); rememberTechnique(2,'香の一直線'); }
+  }
+  $('#quickGo').onclick = () => Journey.start('daily');
+  $('#adventureReplay').onclick = () => { if(save.journey.stage>=3)save.journey.stage = 0; persist(); Journey.start('adventure'); };
+  $('#resumeLesson').onclick = () => { const n=ALLN.find(n=>save.journey.checkpoint && n.id===save.journey.checkpoint.id); if(n)openNode(n); };
+  function dailyJourneyTask() {
+    if (!TS) return null;
+    const z=save.tsume.miss.map(i=>TS[i]).filter(Boolean).find(z=>z.n===1&&!z.a.includes('*'));
+    if(!z)return null;
+    const p=S.fromSfen(z.s), m=S.legal(p).find(m=>S.moveUsi(m)===z.a); if(!m)return null;
+    return {piece:m.pr?S.promote(m.t):m.t, cells:Array.from(p.b).flatMap((v,i)=>v?[[i,v]]:[]),from:m.from,to:m.to,promote:m.pr,mate:true,note:z,
+      text:'前に出会った形。今日は自分で決められるかな？',en:'You have seen this before. Can you find the mate?',skill:z.f,hint:'この駒から光る先へ。王の逃げ道をふさごう。'};
+  }
+  Journey.setup({ state:()=>save.journey, persist, date:dayKey, record:journeyRecord, dailyTask:dailyJourneyTask, clearNote:z=>{if(noteClear(z)){save.stats.grad++;persist();}},
+    show:()=>show('journey'), home:()=>route('home'),
+    welcome:()=>modal('<h3>ふーと、はじめての勝負！</h3><p>歩を動かせた。成れた。詰ませた。今日の3つを保存したよ。<br>次は香のきょう、桂のけいとも遊ぼう。</p><div class="row2"><button class="cta" data-close>また一手、あそぼう</button></div>') });
 
   /* 持ち駒：ここに打てる？（○×） */
   function dropQuestions() {
@@ -569,6 +622,7 @@
       const good = yes === q.legal; FX.sfx(good ? 'good' : 'miss');
       if (good) { ok++; const c = lb.center(q.to); FX.soft(c.x, c.y); }
       lb.render(q.p, { marks: { [q.to]: good ? 'ok' : 'ng' }, ghost: q.legal ? { sq: q.to, v: q.t } : null, topHand: false, topLabel: '持ち駒のルール' });
+      journeyRecord('drop-' + n.id + '-' + i, q.t, '持ち駒の打ち方');
       await sheet(good, good ? 'その通り！' : 'ざんねん', (q.legal ? '<b>打てる。</b>' : '<b>打てない。</b>') + q.why);
       i++; next();
     };
@@ -596,7 +650,8 @@
     $('#tsTime').textContent = o.mode === 'ta' ? '60.0' : '';
     if (o.mode === 'ta') {
       FX.stamp('よーい…', 54, -4, 700); FX.sfx('start');
-      setTimeout(() => { if (!T || T.over) return; T.t0 = performance.now(); T.timer = setInterval(tsTick, 100); FX.stamp('始め！', 70, -6, 600); tsNext(); }, 750);
+      const ready = T;
+      setTimeout(() => { if (T !== ready || ready.over) return; T.t0 = performance.now(); T.timer = setInterval(tsTick, 100); FX.stamp('始め！', 70, -6, 600); tsNext(); }, 750);
     } else tsNext();
   }
   function tsTick() { if (!T || T.over) return; const left = Math.max(0, 60 - (performance.now() - T.t0) / 1000); T.left = left; const e = $('#tsTime'); e.textContent = left.toFixed(1); e.classList.toggle('warn', left < 10); if (left <= 0) tsFinish(); }
@@ -641,6 +696,7 @@
   }
   const WORDS = ['詰み！', 'ズドン', 'バキィ', 'ドゴォ', '爆裂！！', '粉砕！！', '天晴！！'];
   function tsCorrect(m) {
+    rememberTechnique(m.pr ? S.promote(m.t) : m.t, T.z.f);
     T.picker.lock = true; T.ok++; T.combo++; T.maxCombo = Math.max(T.maxCombo, T.combo);
     tally('solved'); if (noteClear(T.z)) { save.stats.grad++; if (T.mode !== 'ta') toast('まちがいノートから卒業！'); }
     T.score += Math.round(100 * (1 + Math.min(T.combo - 1, 20) * .1) * (T.z.n === 3 ? 2 : 1)); tsHud();
@@ -763,9 +819,10 @@
       const ok = await animSeq(tb, p0, seq, st0, alive, i => { $('#tsTip').innerHTML = '<b>正解の手順</b><span>' + seqJa(seq, i) + '</span>'; });
       if (!ok) return;
       R.pos = seq.length ? S.play(seq[seq.length - 1].p, seq[seq.length - 1].m) : p0; R.last = seq.length ? lastOf(seq[seq.length - 1].m) : [];
-      const v = await sheet(false, 'ちがう！', desc, 'つぎへ', seq.length ? 'もう一度見る' : null);
+      const v = await sheet(false, 'ここから覚えよう！', desc, 'つぎへ', seq.length ? '自分で指し直す' : null);
       if (!alive()) return;
-      if (v !== 'alt') break;
+      if (v === 'alt') { R.pos = p0; R.stagePos = p0; if(!multi)R.stage=0; R.picker.sel = null; R.picker.lock = false; tsHud(); tsRender(m ? ansMarks(m, p0) : {}); return; }
+      break;
     }
     T.i++; tsNext();
   }
@@ -952,7 +1009,7 @@
     const R = G; G.picker.lock = true;
     const before = G.pos, sfBefore = S.toSfen(before);
     G.hist.push(before); G.pos = S.play(before, m); G.last = [m.to].concat(m.drop ? [] : [m.from]);
-    FX.sfx('move'); mRender({ arrive: m.to }); kifu(before, m); meetPromo(m);
+    FX.sfx('move'); mRender({ arrive: m.to }); explainMove(mb,before,m); kifu(before, m); meetPromo(m);
     const rec = { ply: G.hist.length, side: G.me, usi: S.moveUsi(m), ja: S.moveJa(before, m), sfen: sfBefore };
     G.recs.push(rec);
     if (S.isMate(G.pos)) { gradeFx(m, { id: 'best', name: '詰み' }, true); rec.grade = 'best'; return mEnd(true, '詰み'); }

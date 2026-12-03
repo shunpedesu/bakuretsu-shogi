@@ -1,0 +1,11 @@
+const assert = require('assert'), J = require('../www/js/journey-state.js');
+const old = { v: 1, rank: 8, road: { mv1: 3 }, settings: { bgm: 'calm' }, tsume: { miss: [4] } };
+const save = J.migrate(JSON.parse(JSON.stringify(old)));
+for (const k of Object.keys(old)) assert.deepStrictEqual(save[k], old[k]);
+assert(J.record(save, 'daily-1', '2026-12-03', 1, '一歩前へ'));
+assert(!J.record(save, 'daily-1', '2026-12-03', 1, '一歩前へ'));
+assert(J.record(save, 'daily-1', '2026-12-04', 1, '次の技'));
+assert.equal(save.journey.answers, 2);
+assert.equal(save.journey.firsts[1].skill, '一歩前へ');
+assert.deepStrictEqual(J.migrate(JSON.parse(JSON.stringify(save))), save);
+console.log('ok journey: legacy migration, idempotence, daily rewards, first memory');
