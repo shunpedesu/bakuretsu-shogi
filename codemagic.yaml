@@ -43,3 +43,49 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
+
+  ios-iap-testflight:
+    name: 爆裂将棋 iOS 購入テスト用
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: codemagic
+    environment:
+      xcode: 26.6
+      node: 20
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: jp.yorimichi.bakuretsushogi
+    scripts:
+      - name: 購入テスト用のアプリ画面を同梱
+        script: |
+          npm run build
+          node -e "const fs=require('fs');const p='ios-wrapper/capacitor.config.json';const c=JSON.parse(fs.readFileSync(p));delete c.server;fs.writeFileSync(p,JSON.stringify(c,null,2));fs.cpSync('www','ios-wrapper/www',{recursive:true});"
+      - name: 依存関係のインストール
+        script: cd ios-wrapper && npm install
+      - name: iOS プロジェクト生成と Info.plist パッチ
+        script: |
+          cd ios-wrapper
+          npx cap add ios
+          sh ./patch-ios.sh
+          npx cap sync ios
+      - name: CocoaPodsのiOS最低対応版を設定
+        script: |
+          PODS_PROJECT="ios-wrapper/ios/App/Pods/Pods.xcodeproj/project.pbxproj"
+          sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' "$PODS_PROJECT"
+      - name: アプリアイコン設定
+        script: cp icons/app-icon-1024.png ios-wrapper/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png
+      - name: 署名プロファイルの適用
+        script: cd ios-wrapper/ios/App && xcode-project use-profiles
+      - name: ビルド番号の更新
+        script: cd ios-wrapper/ios/App && agvtool new-version -all $BUILD_NUMBER
+      - name: IPA のビルド
+        script: cd ios-wrapper/ios/App && xcode-project build-ipa --workspace "App.xcworkspace" --scheme "App"
+    artifacts:
+      - ios-wrapper/ios/App/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
