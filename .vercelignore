@@ -24,3 +24,6 @@ IP_REVIEW.md
 IMPLEMENTATION_NOTES.md
 tools/fsf
 tools/result*
+# AIルールファイルは公開しない
+CLAUDE.md
+GEMINI.md
