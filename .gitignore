@@ -8,6 +8,8 @@ ios-wrapper/node_modules/
 
 # Private source artwork and internal release working files
 AGENTS.md
+CLAUDE.md
+GEMINI.md
 ASSET_PROVENANCE.md
 CHARACTER_MASTER.md
 ILLUSTRATION_MASTER.md
