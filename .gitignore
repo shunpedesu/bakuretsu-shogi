@@ -25,3 +25,8 @@ deploy_log.txt
 
 .vercel
 .env*
+
+# 作業用の出力と控え（git には入れない）
+Claude outputs/
+*.bak
+*.bak-*

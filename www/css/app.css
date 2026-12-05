@@ -541,6 +541,8 @@ html.fire{background:#160a05}
 .plan.best .pp b{color:var(--shu)}
 .plan ul{margin:0;padding-left:1.1em;font-size:12px;line-height:1.5}
 .plan li.no{color:var(--muted)}
+.plan button{width:100%;margin-top:8px}
+.plan button:disabled{opacity:.5;cursor:default}
 .plan-free{font-size:12px;color:var(--muted);margin:4px 0}
 /* ★の見かた（初段への道） */
 .legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;border:2px dashed var(--line);background:var(--paper);padding:7px 10px;margin-bottom:10px;font-size:12px}
@@ -780,3 +782,24 @@ h3,.sh-t,.btn .t,.cutin-t,.today-h b{text-wrap:balance}
 .stamp{white-space:nowrap}
 /* タイトル画面のバージョン表記（7回タップでテスターモード）：押しやすく */
 #ttVer{display:inline-block;padding:8px 6px;margin:-8px 0;cursor:pointer}
+
+/* ===== ホーム：次の級まで（目立つ枠） ===== */
+.next-card{display:block;width:100%;text-align:left;color:var(--ink);background:var(--card,var(--paper));border:3px solid var(--shu);box-shadow:4px 4px 0 var(--ink);padding:12px 14px;margin:2px 0 4px}
+.nc-h{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:900;color:var(--shu);letter-spacing:.08em}
+.nc-h em{font-style:normal;width:22px;height:22px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:12px;color:var(--ink);letter-spacing:0}
+.nc-main{display:block;font-size:17px;font-weight:900;margin-top:4px;line-height:1.35}
+.nc-to{font-size:26px;margin-right:4px}
+.nc-main strong{font-size:34px;color:var(--shu);margin:0 4px;line-height:1}
+.nc-bar{display:block;height:12px;border:2px solid var(--ink);background:var(--tone);margin-top:8px}
+.nc-bar b{display:block;height:100%;background:var(--shu);transition:width .6s}
+.nc-sub{display:flex;flex-direction:column;gap:1px;font-size:12px;font-weight:700;margin-top:6px;color:var(--muted)}
+.nc-sub small{font-size:12px;font-weight:400}
+/* ===== ホーム：これまでの頑張り（別の枠） ===== */
+.came-card{border:2px solid var(--ink);background:var(--card,var(--paper));padding:10px 12px;box-shadow:2px 2px 0 rgba(21,19,15,.16)}
+.came-h{font-size:13px;font-weight:900;margin-bottom:6px}
+.came-card .came{border:0;box-shadow:none;padding:0;background:none}
+/* ===== カヤじいのことば：話すように少しずつ ===== */
+.bubble{white-space:pre-line;font-weight:700}
+.bubble .say-off{visibility:hidden}
+.bubble.talking{animation:sayPop .35s ease-out}
+@keyframes sayPop{0%{transform:scale(.92)}60%{transform:scale(1.03)}100%{transform:scale(1)}}

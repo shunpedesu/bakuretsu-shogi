@@ -31,20 +31,19 @@
 
   /* ---------- デイリー上限（Plan A：無料ユーザー） ---------- */
   const DAILY_LIMIT = { road: 5, drill: 20, match: 3 };
-  /* 月額プラン：'' 無料 / muki ムキムキ（初段への道・道場が無制限） / kanpeki カンペキ（全部） */
-  const PLANS = { muki: { name: 'ムキムキプラン', price: 500, free: ['road', 'drill'] }, kanpeki: { name: 'カンペキプラン', price: 700, free: ['road', 'drill', 'match'] } };
-  if (save.premium && !save.plan) save.plan = 'kanpeki';
-  /* テスターモード：設定のいちばん下のバージョン表記を7回続けてタップで切りかえ。1日の上限なし（強さの確認・調整用。正式リリース前に外すか検討） */
-  const planFree = type => !!save.tester || !!(PLANS[save.plan] && PLANS[save.plan].free.includes(type));
-  const kanpeki = () => save.plan === 'kanpeki';
+  /* 有料権限はStoreKitの検証済み取引から取得する。セーブ内のplan/premium/testerは信用しない。 */
+  const PLANS = { muki: { name: 'ムキムキプラン', free: ['road', 'drill'] }, kanpeki: { name: 'カンペキプラン', free: ['road', 'drill', 'match'] } };
+  const planFree = type => !!(PLANS[Billing.plan] && PLANS[Billing.plan].free.includes(type));
+  const kanpeki = () => Billing.plan === 'kanpeki';
+  const planPrice = tier => (Billing.product(tier) || {}).price || '価格を確認中';
   function dailyReset() { const t = dayKey(); if (save.daily.date !== t) { save.daily = { date: t, road: 0, drill: 0, match: 0 }; persist(); } }
   function dailyLeft(type) { if (planFree(type)) return Infinity; dailyReset(); return Math.max(0, DAILY_LIMIT[type] - (save.daily[type] || 0)); }
   function dailyUse(type) { if (planFree(type)) return true; dailyReset(); if ((save.daily[type] || 0) >= DAILY_LIMIT[type]) return false; save.daily[type]++; persist(); return true; }
   async function dailyBlock(type) {
     const names = { road: '初段への道', drill: '道場の問題', match: 'AI対局' };
-    const limits = { road: DAILY_LIMIT.road + 'ノード', drill: DAILY_LIMIT.drill + '問', match: DAILY_LIMIT.match + '局' };
+    const limits = { road: DAILY_LIMIT.road + '関所', drill: DAILY_LIMIT.drill + '問', match: DAILY_LIMIT.match + '局' };
     FX.sfx('end');
-    const v = await modal('<div class="kaya">' + Art.kaya('calm') + '</div><h3>今日の分は終わったよ</h3><p>「' + names[type] + '」は1日' + limits[type] + 'まで。<br>明日もやろうね、一歩ずつじゃ。</p><p class="prem-hint">' + (type === 'match' ? 'カンペキプラン（月額700円）なら<br>AI対局も無制限' : 'ムキムキプラン（月額500円）なら<br>初段への道と道場が無制限') + '</p><div class="row2"><button class="cta" data-close>わかった</button><button class="ghostbtn" data-v="prem">プランを見る</button></div>');
+    const v = await modal('<div class="kaya">' + Art.kaya('calm') + '</div><h3>今日の分は終わったよ</h3><p>「' + names[type] + '」は1日' + limits[type] + 'まで。<br>明日もやろうね、一歩ずつじゃ。</p><p class="prem-hint">' + (type === 'match' ? 'カンペキプランならAI対局も無制限' : 'ムキムキプランなら初段への道と道場が無制限') + '</p><div class="row2"><button class="cta" data-close>わかった</button><button class="ghostbtn" data-v="prem">プランを見る</button></div>');
     if (v === 'prem') premiumInfo();
   }
   function dailyTag(type) { if (planFree(type)) return ''; const left = dailyLeft(type); const lim = DAILY_LIMIT[type]; return '<span class="dleft">' + left + '/' + lim + '</span>'; }
@@ -106,8 +105,8 @@
     const tab = v === 'fams' || v === 'zukan' || v === 'note' ? 'tsume' : v; $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.route === tab));
     if (!FOCUS[v] && location.hash !== '#' + v) history.replaceState(null, '', '#' + v);
     scrollTo(0, 0); fitBoard();
-    /* BGM は対局・問題・レッスン中だけ流す */
-    if (window.Bgm) { if (FOCUS[v] && save.settings.sound && (save.settings.bgm || 'engawa') !== 'off') Bgm.play(save.settings.bgm || 'engawa'); else if (!FOCUS[v]) Bgm.stop(); }
+    /* BGM はタイトルのあとずっと流す。メニュー画面では小さめ、対局・問題・レッスン中はふつうの音量 */
+    if (window.Bgm) { const b = save.settings.bgm || 'engawa'; if (save.settings.sound && b !== 'off') { Bgm.play(b); Bgm.level(FOCUS[v] ? 1 : 0.4); } else Bgm.stop(); }
   }
   /* 盤を画面いっぱいに（将棋ウォーズのサイズ感）。対局・問題・レッスン中は、実際に空いている幅と高さから1マスの大きさを決める */
   const FIT_H = { journey: 1, play: 1, lesson: 1, tsplay: 1, notecard: 1 };
@@ -168,8 +167,8 @@
     $('#rankName').textContent = RANKS[save.rank];
     const u = ROAD[Math.min(save.rank, ROAD.length - 1)], done = u.nodes.filter(n => save.road[n.id]).length;
     $('#rankBar b').style.width = (save.rank >= 15 ? 100 : Math.round(done / u.nodes.length * 100)) + '%';
-    $('#streakN').textContent = save.streak.n;
-    $('#streakChip').classList.toggle('lit', save.streak.last === dayKey());
+    if ($('#streakN')) $('#streakN').textContent = save.streak.n;
+    if ($('#streakChip')) $('#streakChip').classList.toggle('lit', save.streak.last === dayKey());
   }
   /* 昇級のしかた：今の級の関所を全部こえて、最後の昇級戦に勝つと1つ上がる */
   function rankInfo() {
@@ -182,7 +181,12 @@
   function rankNext(I) { return I.done ? '初段到達！' : I.left ? RANKS[I.r + 1] + 'まで：関所あと' + I.left + 'つ → 昇級戦' : RANKS[I.r + 1] + 'まで：あとは昇級戦に勝つだけ！'; }
   function rankLineUI() {
     const el = $('#rankLine'); if (!el) return; const I = rankInfo();
-    el.innerHTML = '<span class="rl-top"><small>いまの級</small><b>' + RANKS[I.r] + '</b><span>' + rankNext(I) + '</span><em>?</em></span><i><b style="width:' + Math.round(I.cleared / I.total * 100) + '%"></b></i>';
+    const pct = Math.round(I.cleared / I.total * 100);
+    el.innerHTML = I.done ? '<span class="nc-h">いまの級</span><span class="nc-main"><b class="nc-to">' + RANKS[I.r] + '</b>到達！</span>'
+      : '<span class="nc-h">次の級まで<em>?</em></span>'
+      + '<span class="nc-main"><b class="nc-to">' + RANKS[I.r + 1] + '</b>' + (I.left ? 'まで あと<strong>' + I.left + '</strong>関所' : 'まで あとは<strong>昇級戦</strong>だけ！') + '</span>'
+      + '<i class="nc-bar"><b style="width:' + pct + '%"></b></i>'
+      + '<span class="nc-sub">いまの級：' + RANKS[I.r] + '<small>' + (I.left ? '関所をぜんぶこえて、昇級戦に勝てば昇級！' : '昇級戦に勝てば昇級！') + '</small></span>';
   }
   async function rankHelp() {
     FX.sfx('tap'); const I = rankInfo();
@@ -224,7 +228,7 @@
   function cameUI() {
     const el = $('#came'); if (!el) return; const st = save.stats;
     const total = ALLN.length, cleared = ALLN.filter(n => save.road[n.id]).length;
-    if (!st.days && !cleared) { el.style.display = 'none'; return; } el.style.display = '';
+    const box = el.closest('.came-card') || el; if (!st.days && !cleared) { box.style.display = 'none'; return; } box.style.display = '';
     const c = (n, u, l) => '<span>' + l + ' <b>' + n.toLocaleString() + '</b>' + u + '</span>';
     el.innerHTML = '<div class="came-l">' + c(st.days, '日', '稽古') + c(st.solved, '問', '解いた') + c(st.games, '局', '対局') + c(st.grad, '問', '卒業') + '</div>'
       + '<div class="came-road2">初段への道 ' + cleared + ' / ' + total + ' 関所</div>';
@@ -259,6 +263,22 @@
     if (save.road['mv4']) plan.push({ k: 'game', label: 'AIと一局', sub: RANKS[Math.min(15, save.rank)] + 'の駒の精' });
     save.today = { date: t, plan: plan.slice(0, 3), done: [] }; persist();
   }
+  /* カヤじいのことばを、話すように1文字ずつ出す。行ごとに訳してから流す（英語でも途中が崩れない）。吹き出しをタップすると全部出る */
+  let talkRun = 0;
+  function kayaTalk(parts) {
+    const el = $('#kayaSay'); if (!el) return; const run = ++talkRun;
+    const full = parts.filter(Boolean).map(x => window.I18N ? I18N.t(x) : x).join('\n'), chars = Array.from(full);
+    el.innerHTML = '<span class="say-on" data-noi18n></span><span class="say-off" data-noi18n></span>'; el.classList.remove('talking'); void el.offsetWidth; el.classList.add('talking');
+    const on = el.firstChild, off = el.lastChild; off.textContent = full; let i = 0;
+    const step = () => {
+      if (run !== talkRun) return; i = Math.min(chars.length, i + 1);
+      on.textContent = chars.slice(0, i).join(''); off.textContent = chars.slice(i).join('');
+      if (i % 3 === 1 && cur === 'home') FX.sfx('talk');
+      if (i < chars.length) setTimeout(step, /[。、！？.!?,\n]/.test(chars[i - 1]) ? 220 : 55); else el.classList.remove('talking');
+    };
+    el.onclick = () => { if (i < chars.length) { i = chars.length - 1; } };
+    setTimeout(step, 300);
+  }
   function homeUI() {
     if (save.today.date !== dayKey()) planToday();
     topUI();
@@ -284,7 +304,7 @@
     $('#todayGo').textContent = allDone ? 'おかわり稽古（爆裂道場へ）' : save.today.done.length ? 'つづきから' : '稽古をはじめる';
     const first = !save.road['mv1'];
     const say = first ? SAY.first : allDone ? SAY.done : save.streak.last === yesterday() && save.streak.n > 1 ? SAY.streak(save.streak.n) : save.streak.last && save.streak.last < yesterday() ? SAY.gap : SAY.back;
-    $('#kayaSay').textContent = save.flash === 'guard' ? 'お守りが連続記録を守ってくれたぞ。今日も一手ずつじゃ。' : save.flash === 'gotguard' ? save.streak.n + '日連続のごほうびに、お守りを1つ授けよう。1日休んでも記録を守ってくれる。' : savable() ? '昨日は休んだな。じゃが、お守りがある。今日稽古すれば連続記録は守られるぞ。' : say;
+    kayaTalk(first ? [save.flash === 'guard' ? 'お守りが連続記録を守ってくれたぞ。今日も一手ずつじゃ。' : save.flash === 'gotguard' ? save.streak.n + '日連続のごほうびに、お守りを1つ授けよう。1日休んでも記録を守ってくれる。' : savable() ? '昨日は休んだな。じゃが、お守りがある。今日稽古すれば連続記録は守られるぞ。' : say] : ['きょうも来てくれて、ありがとう。', save.flash === 'guard' ? 'お守りが連続記録を守ってくれたぞ。今日も一手ずつじゃ。' : save.flash === 'gotguard' ? save.streak.n + '日連続のごほうびに、お守りを1つ授けよう。1日休んでも記録を守ってくれる。' : savable() ? '昨日は休んだな。じゃが、お守りがある。今日稽古すれば連続記録は守られるぞ。' : say]);
     if (save.flash) { delete save.flash; persist(); }
     cameUI(); rankLineUI();
     $('#kayaHome').innerHTML = Art.kaya(allDone ? 'happy' : 'calm');
@@ -880,7 +900,7 @@
     $('#recTa').textContent = '最高 ' + save.tsume.ta + '点';
     $('#recFam').textContent = Object.keys(save.tsume.fam).filter(f => save.tsume.fam[f] >= 10).length + '筋 達成';
     $('#recSan').textContent = '最高 ' + save.tsume.san + '問';
-    $('#recGo5').textContent = '最高 ' + (save.tsume.go5 || 0) + '問'; $('#recNx').textContent = '最高 ' + (save.tsume.nx || 0) + '問'; $('#recRev').textContent = save.tsume.miss.length + '問'; $('#recNote').textContent = save.tsume.miss.length + '問';
+    $('#recGo5').textContent = '最高 ' + (save.tsume.go5 || 0) + '問'; $('#recNx').textContent = '最高 ' + (save.tsume.nx || 0) + '問'; if ($('#recRev')) $('#recRev').textContent = save.tsume.miss.length + '問'; $('#recNote').textContent = save.tsume.miss.length + '問';
     /* 道場のデイリー残数 */
     const dEl = $('#dojoQuota'); if (dEl) dEl.innerHTML = planFree('drill') ? '' : '今日の残り：<b>' + dailyLeft('drill') + '</b> / ' + DAILY_LIMIT.drill + '問';
     $('#recZukan').textContent = zukanCount() + ' / 15';
@@ -1233,11 +1253,11 @@
     $('#setNtime').value = save.settings.ntime || '20:00'; $('#ntimeRow').hidden = !(nav && save.settings.notify);
     $('#setBgm').value = save.settings.bgm || 'engawa'; $('#setFuri').checked = !!save.settings.furi;
     /* プレミアム表示 */
-    const pEl = $('#premStatus'); if (pEl) pEl.innerHTML = (save.plan ? '<b style="color:var(--shu)">✦ ' + PLANS[save.plan].name + '</b>' : '<span>無料プラン</span>') + (kanpeki() ? '' : '<button class="ghostbtn sm" id="goPrem">プランを見る</button>');
+    const pEl = $('#premStatus'); if (pEl) pEl.innerHTML = (Billing.plan ? '<b style="color:var(--shu)">✦ ' + PLANS[Billing.plan].name + '</b>' : '<span>無料プラン</span>') + '<button class="ghostbtn sm" id="goPrem">プランを見る・復元</button>';
     if ($('#goPrem')) $('#goPrem').onclick = () => premiumInfo();
     $('#setSound').checked = save.settings.sound; $('#setJudge').checked = save.settings.judge; $('#setCalm').checked = save.settings.calm; $('#setBig').checked = !!save.settings.big;
     AI.ready.then(k => { $('#aboutEng').textContent = '思考エンジン：' + AI.name; });
-    $('#verLine').textContent = 'Ver.' + RELEASE.version + '（' + RELEASE.name + '）発行元：寄り道クリエイティブ' + (save.tester ? '　［テスターモード］' : '');
+    $('#verLine').textContent = 'Ver.' + RELEASE.version + '（' + RELEASE.name + '）発行元：寄り道クリエイティブ';
   }
   $('#setNotify').onchange = async e => {
     let on = e.target.checked;
@@ -1245,31 +1265,40 @@
     save.settings.notify = on; persist(); $('#ntimeRow').hidden = !on; Notify.sync(save);
   };
   $('#setNtime').onchange = e => { save.settings.ntime = e.target.value; persist(); Notify.sync(save); };
-  let verTaps = 0, verT = 0;
-  $('#verLine').onclick = () => {
-    const now = Date.now(); verTaps = now - verT < 1500 ? verTaps + 1 : 1; verT = now;
-    if (verTaps < 7) return; verTaps = 0;
-    save.tester = !save.tester; persist(); FX.sfx('tap'); settingsUI();
-    toast(save.tester ? 'テスターモード：1日の上限なしで使えます' : 'テスターモードを切りました');
-  };
   $('#setPlace').onclick = () => { FX.sfx('tap'); runPlacement(); };
   $('#setFuri').onchange = e => { save.settings.furi = e.target.checked; persist(); Furi.set(save.settings.furi); };
   $('#setBgm').onchange = e => {
     const v = e.target.value;
     save.settings.bgm = v; persist(); if (save.settings.sound) Bgm.preview(v);
   };
-  $('#setSound').onchange = e => { save.settings.sound = e.target.checked; FX.setSound(save.settings.sound); persist(); if (!save.settings.sound) Bgm.stop(); };
+  $('#setSound').onchange = e => { save.settings.sound = e.target.checked; FX.setSound(save.settings.sound); persist(); if (!save.settings.sound) Bgm.stop(); else if ((save.settings.bgm || 'engawa') !== 'off') { Bgm.play(save.settings.bgm || 'engawa'); Bgm.level(0.4); } };
   $('#setJudge').onchange = e => { save.settings.judge = e.target.checked; persist(); };
   $('#setBig').onchange = e => { save.settings.big = e.target.checked; document.body.classList.toggle('bigtext', save.settings.big); persist(); refit(); };
   $('#setCalm').onchange = e => { save.settings.calm = e.target.checked; document.body.classList.toggle('calm', save.settings.calm); persist(); };
 
   /* ---------- プレミアム ---------- */
   async function premiumInfo() {
-    const cur = save.plan, tag = k => cur === k ? '<em>いまのプラン</em>' : '';
-    await modal('<div class="kaya">' + Art.kaya('happy') + '</div><h3>月額プラン</h3><div class="plans">'
-      + '<div class="plan"><div class="pn">ムキムキ<small>プラン</small>' + tag('muki') + '</div><div class="pp">月額<b>500</b>円</div><ul><li>初段への道 無制限</li><li>爆裂道場 無制限</li><li class="no">AI対局は1日3局</li></ul></div>'
-      + '<div class="plan best"><div class="pn">カンペキ<small>プラン</small>' + tag('kanpeki') + '</div><div class="pp">月額<b>700</b>円</div><ul><li>ムキムキの全部</li><li>AI対局 無制限</li><li>棋譜解析（評価値つき）</li><li>AIの強さ上限解放</li><li>図鑑の裏話</li></ul></div>'
-      + '</div><p class="plan-free">無料でも毎日：初段への道 ' + DAILY_LIMIT.road + '関所・道場 ' + DAILY_LIMIT.drill + '問・AI対局 ' + DAILY_LIMIT.match + '局</p><p style="font-size:13px;opacity:.7">※ 準備中です。リリース時にお知らせします。</p><div class="row2"><button class="cta" data-close>閉じる</button></div>');
+    const currentPlan = Billing.plan, tag = k => currentPlan === k ? '<em>いまのプラン</em>' : '';
+    const buy = k => '<button class="ghostbtn sm" data-v="' + k + '"' + (!Billing.product(k) || currentPlan === k ? ' disabled' : '') + '>' + (currentPlan === k ? '利用中' : '購入する') + '</button>';
+    const v = await modal('<div class="kaya">' + Art.kaya('happy') + '</div><h3>月額プラン</h3><div class="plans">'
+      + '<div class="plan"><div class="pn">ムキムキ<small>プラン</small>' + tag('muki') + '</div><div class="pp">' + planPrice('muki') + '／月</div><ul><li>初段への道 無制限</li><li>爆裂道場 無制限</li><li class="no">AI対局は1日3局</li></ul>' + buy('muki') + '</div>'
+      + '<div class="plan best"><div class="pn">カンペキ<small>プラン</small>' + tag('kanpeki') + '</div><div class="pp">' + planPrice('kanpeki') + '／月</div><ul><li>初段への道・道場 無制限</li><li>AI対局 無制限</li></ul>' + buy('kanpeki') + '</div>'
+      + '</div><p class="plan-free">無料でも毎日：初段への道 ' + DAILY_LIMIT.road + '関所・道場 ' + DAILY_LIMIT.drill + '問・AI対局 ' + DAILY_LIMIT.match + '局</p>'
+      + '<p class="plan-free">各プランは自動更新です。解約はiPhoneの設定から行えます。<br><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">利用規約</a>・<a href="https://shunpedesu.github.io/privacy.html">プライバシーポリシー</a></p>'
+      + (!Billing.available ? '<p>購入はiPhoneアプリで利用できます。</p>' : !Billing.product('muki') && !Billing.product('kanpeki') ? '<p>現在、購入を利用できません。</p>' : '')
+      + '<div class="row2"><button class="ghostbtn" data-v="restore">購入を復元</button><button class="cta" data-close>閉じる</button></div>');
+    if (!v) return;
+    if (v === 'restore') {
+      const result = await Billing.restore();
+      toast(result.status === 'restored' ? '購入を復元しました' : result.status === 'none' ? '有効な購入が見つかりませんでした' : '復元できませんでした。通信状態を確認してください');
+      if (cur === 'settings') settingsUI();
+      return;
+    }
+    const result = await Billing.purchase(v);
+    if (result.status === 'purchased' && Billing.plan) toast('プランを利用できるようになりました');
+    else if (result.status === 'pending') toast('購入の承認を待っています');
+    else if (result.status !== 'cancelled') toast('購入できませんでした。あとでお試しください');
+    if (cur === 'settings') settingsUI();
   }
 
 
@@ -1279,6 +1308,8 @@
   if (window.Furi && save.settings.furi) Furi.set(true);
   /* キャラ画像が読み込めたら、ホームのカヤじいを差し替える */
   addEventListener('chars-ready', () => { if (cur === 'home') $('#kayaHome').innerHTML = Art.kaya(save.today.plan.every(p => save.today.done.includes(p.k + (p.id || '')) || (p.k === 'node' && save.road[p.id])) ? 'happy' : 'calm'); });
-  window.__app = { toggleTester: () => { save.tester = !save.tester; persist(); return save.tester; }, save: () => save, route, onboard, runPlacement, ROAD, ALLN, startMatch, openNode, get G() { return G; }, get T() { return T; }, get L() { return L; } };
+  Billing.onChange(() => { if (cur === 'settings') settingsUI(); });
+  Billing.init();
+  window.__app = { save: () => save, route, onboard, runPlacement, ROAD, ALLN, startMatch, openNode, get G() { return G; }, get T() { return T; }, get L() { return L; } };
   const h = location.hash.slice(1); route(TITLES.hasOwnProperty(h) ? h : 'home');
 })();

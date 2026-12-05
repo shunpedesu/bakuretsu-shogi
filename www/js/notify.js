@@ -11,6 +11,7 @@
     () => '詰将棋を5問だけ。それだけで筋は育つ。',
     n => n > 1 ? '連続' + n + '日。ここで切らすのはもったいないぞ。' : '昨日の自分より、一手だけ強くなろう。'
   ];
+  const tr = s => window.I18N ? I18N.t(s) : s; /* 英語設定なら通知も英語 */
   const dayKey = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   async function cancel() { try { await LN().cancel({ notifications: IDS.map(id => ({ id })) }); } catch (e) { } }
   async function sync(save) {
@@ -25,7 +26,7 @@
         const d = new Date(now); d.setDate(now.getDate() + i); d.setHours(h, m, 0, 0);
         if (i === 0 && (doneToday || d <= now)) continue;
         const n = save.streak ? save.streak.n : 0;
-        list.push({ id: IDS[i], title: '爆裂将棋', body: MSG[(d.getDate() + i) % MSG.length](n + (doneToday ? 0 : 0)), schedule: { at: d, allowWhileIdle: true } });
+        list.push({ id: IDS[i], title: tr('爆裂将棋'), body: tr(MSG[(d.getDate() + i) % MSG.length](n + (doneToday ? 0 : 0))), schedule: { at: d, allowWhileIdle: true } });
       }
       if (list.length) await LN().schedule({ notifications: list });
     } catch (e) { }

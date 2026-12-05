@@ -5,7 +5,7 @@
    audio/bgm_<名前>.mp3 を置けば、そちらを優先して流す（あとで本物の曲に差し替えられる） */
 (function () {
   'use strict';
-  let ctx = null, out = null, timer = null, style = 'off', step = 0, nextT = 0, vol = 0.55, fileEl = null;
+  let ctx = null, out = null, master = null, timer = null, style = 'off', step = 0, nextT = 0, vol = 0.55, src = null, srcG = null, lvl = 1, playId = 0;
   const STY = {
     cool: { bpm: 126, root: 164.81, scale: [0, 1, 5, 7, 8], name: 'かっこいい' },
     calm: { bpm: 58, root: 146.83, scale: [0, 1, 5, 7, 8], name: 'のんびり' },
@@ -22,7 +22,7 @@
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
     ctx = new AC();
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 4;
-    out = ctx.createGain(); out.gain.value = 0; out.connect(comp); comp.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = lvl; out = ctx.createGain(); out.gain.value = 0; out.connect(master); master.connect(comp); comp.connect(ctx.destination);
     return true;
   }
   /* ---- 楽器 ---- */
@@ -114,28 +114,48 @@
   /* 差し替え用の曲ファイル一覧（ビルドで audio/manifest.json を作る） */
   const filesP = fetch('audio/manifest.json').then(r => r.ok ? r.json() : []).catch(() => []);
   async function fileFor(s) { const l = await filesP; const f = l.find(x => x.replace(/\.\w+$/, '') === 'bgm_' + s); return f ? 'audio/' + f : null; }
+  /* 曲ファイルも <audio> ではなく Web Audio で流す。効果音と同じ AudioContext を使うので、
+     iPhone で効果音（まちがいの音など）が鳴ったときに BGM の <audio> が止められてしまう問題が起きない */
+  const bufs = {};
+  function loadBuf(f) { return bufs[f] || (bufs[f] = fetch(f).then(r => r.arrayBuffer()).then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))); }
+  function resume() { if (ctx && ctx.state !== 'running') { try { ctx.resume().catch(() => { }); } catch (e) { } } }
   async function play(s) {
     if (!s || s === 'off') return stop();
-    if (s === style && (timer || fileEl)) return;
-    stop(true); style = s;
+    if (s === style && (timer || src)) { resume(); return; }
+    stop(true); style = s; const my = ++playId;
+    if (!ensure()) return; resume();
     const f = await fileFor(s);
-    if (style !== s) return;
-    if (f) { fileEl = new Audio(f); fileEl.loop = true; fileEl.volume = vol; fileEl.play().catch(() => { }); return; }
-    if (!ensure()) return; if (ctx.state === 'suspended') ctx.resume();
+    if (my !== playId) return;
+    if (f) {
+      try {
+        const b = await loadBuf(f); if (my !== playId) return;
+        const g = ctx.createGain(), n = ctx.createBufferSource(); n.buffer = b; n.loop = true; n.connect(g); g.connect(master);
+        const t = ctx.currentTime; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 1.2); n.start(t);
+        src = n; srcG = g; return;
+      } catch (e) { bufs[f] = null; if (my !== playId) return; }
+    }
     seed = { cool: 11, calm: 23, hype: 37, engawa: 41, tsukimi: 53 }[s] || 7; mel.deg = 7; step = 0; nextT = ctx.currentTime + 0.1;
     out.gain.cancelScheduledValues(ctx.currentTime); out.gain.setValueAtTime(0.0001, ctx.currentTime); out.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + 1.2);
     timer = setInterval(tick, 60); tick();
   }
   function stop(quick) {
-    style = 'off';
-    if (fileEl) { fileEl.pause(); fileEl = null; }
+    style = 'off'; playId++;
+    if (src) { const n = src, g = srcG, t = ctx.currentTime, d = quick ? 0.15 : 0.8; src = srcG = null; try { g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); n.stop(t + d + 0.05); } catch (e) { } }
     if (timer) { clearInterval(timer); timer = null; }
     if (ctx && out) { const t = ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(Math.max(out.gain.value, 0.0001), t); out.gain.exponentialRampToValueAtTime(0.0001, t + (quick ? 0.15 : 0.8)); }
   }
+  /* 音量の段階（1＝ふつう、0.4＝メニュー画面の小さめ） */
+  function level(x) {
+    lvl = x; if (!master) return; const t = ctx.currentTime;
+    master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(x, t + 0.6);
+  }
+  /* 見張り：流すはずなのに止まっていたら（iPhone の割り込みなど）、次のタップで再開する */
+  function kick() { if (style !== 'off') resume(); }
+  addEventListener('pointerdown', kick, true); addEventListener('touchend', kick, true);
   /* ためし聴き（設定画面） */
   let prevTimer = null;
-  function preview(s) { clearTimeout(prevTimer); play(s); prevTimer = setTimeout(() => stop(), 9000); }
-  document.addEventListener('visibilitychange', () => { if (document.hidden && ctx) ctx.suspend(); else if (ctx && timer) ctx.resume(); });
+  function preview(s) { clearTimeout(prevTimer); play(s); level(1); prevTimer = setTimeout(() => level(0.4), 9000); }
+  document.addEventListener('visibilitychange', () => { if (document.hidden && ctx) ctx.suspend(); else if (ctx && style !== 'off') ctx.resume(); });
   /* 確認用：オフラインで数秒ぶん書き出して音量を測る */
   async function render(s, sec) {
     const save = [ctx, out]; const oc = new OfflineAudioContext(2, 44100 * sec, 44100);
@@ -146,5 +166,5 @@
     const d = buf.getChannelData(0); let pk = 0, sum = 0; for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > pk) pk = a; sum += d[i] * d[i]; }
     return { peak: pk, rms: Math.sqrt(sum / d.length), buf };
   }
-  window.Bgm = { play, stop, preview, render, styles: STY, get current() { return style; } };
+  window.Bgm = { play, stop, preview, render, level, kick, context: () => (ensure() ? ctx : null), styles: STY, get current() { return style; } };
 })();

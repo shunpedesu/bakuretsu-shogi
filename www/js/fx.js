@@ -73,7 +73,7 @@
   function initAudio() {
     try {
       if (!AC) {
-        AC = new (window.AudioContext || window.webkitAudioContext)(); MAST = AC.createGain(); MAST.gain.value = .55;
+        AC = (window.Bgm && Bgm.context && Bgm.context()) || new (window.AudioContext || window.webkitAudioContext)(); MAST = AC.createGain(); /* BGM と同じ AudioContext を使う */ MAST.gain.value = .55;
         const cp = AC.createDynamicsCompressor(); MAST.connect(cp); cp.connect(AC.destination);
         NB = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = NB.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       }
@@ -87,6 +87,8 @@
     try {
       switch (n) {
         case 'tap': O('triangle', 900, 700, t, .05, .14); break;
+        case 'don': { const k = lv >= 2 ? 1 : .7; O('sine', 150, 46, t, .34, .6 * k); Nz(t, .18, .32 * k, 'lowpass', 2200, 140); O('triangle', 320, 160, t, .07, .12 * k); break; } /* ボタンの「どーん」 */
+        case 'talk': O('triangle', 620 + Math.random() * 160, 560, t, .035, .05); break; /* カヤじいが話す音 */
         case 'move': Nz(t, .06, .5, 'bandpass', 2400, 1200); O('sine', 220, 120, t, .08, .4); break;
         case 'boom': O('sine', 160, 36, t, .5 + lv * .06, 1); Nz(t, .35 + lv * .05, .9, 'lowpass', 6000, 150); Nz(t, .08, .6, 'highpass', 3000);
           O('square', 520 + lv * 60, 1040 + lv * 120, t + .03, .12, .12); if (lv >= 3) O('sawtooth', 90, 40, t + .06, .6, .35);
@@ -103,5 +105,11 @@
       }
     } catch (e) { }
   }
+  /* ボタンを押したら「どーん」。盤のマス・持ち駒・入力欄は除く（指す音とかぶるため） */
+  addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.closest('.cell,.hp,.hand,.board,[data-nodon]')) return;
+    initAudio(); sfx('don', b.classList.contains('cta') ? 2 : 1);
+  }, true);
   window.FX = { setTheme, boom, soft, stamp, shake, flash, confetti, sfx, initAudio, setSound: v => { on = v; }, reduce };
 })();

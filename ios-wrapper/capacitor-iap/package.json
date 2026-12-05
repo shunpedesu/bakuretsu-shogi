@@ -1,0 +1,15 @@
+{
+  "name": "capacitor-iap",
+  "version": "1.0.0",
+  "description": "StoreKit 2 subscriptions for Bakuretsu Shogi",
+  "main": "dist/plugin.cjs.js",
+  "module": "dist/plugin.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist/", "ios/", "CapacitorIap.podspec"],
+  "capacitor": {
+    "ios": { "src": "ios" }
+  },
+  "peerDependencies": {
+    "@capacitor/core": ">=7.0.0"
+  }
+}

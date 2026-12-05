@@ -5,7 +5,7 @@
   "description": "爆裂将棋（ばくしょう）— 毎日10分で初段をめざす将棋アプリ。発行元：寄り道クリエイティブ",
   "scripts": {
     "build": "node tools/build_www.js",
-    "test": "node tools/build_www.js && node test/run_all.js && node test/journey.js && node test/journey-moves.js",
+    "test": "node tools/build_www.js && node test/run_all.js && node test/journey.js && node test/journey-moves.js && node test/billing.js",
     "gen:tsume": "node tools/gen_tsume.js 150 800 20261202",
     "serve": "python tools/serve.py 8765 www"
   },

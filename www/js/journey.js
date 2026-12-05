@@ -24,7 +24,7 @@
     $('#journeyExit').onclick = () => { run++; busy=false; host.home(); };
     $('#journeyLanguage').onchange = e => { host.state().language=e.target.value; host.persist(); if(task) renderText(); };
   }
-  const english = () => host.state().language === 'en';
+  const english = () => (window.I18N && I18N.lang === 'en') || host.state().language === 'en';
   function start(mode='adventure', t) {
     run++; busy=false; solved=false; hinted=false;
     const j=host.state(); j.mode=mode;

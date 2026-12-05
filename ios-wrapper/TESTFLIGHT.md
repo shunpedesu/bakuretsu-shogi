@@ -12,9 +12,12 @@
 - Apple Developer の App ID：登録済み（`jp.yorimichi.bakuretsushogi`）
 - App Store 配布プロファイル：作成してCodemagicへ登録済み（`bakuretsu-shogi-appstore`、既存のDistribution証明書と一致）
 - App Store Connect のアプリレコード：作成済み（アプリID `6841912013`、日本語、SKU `bakuretsu-shogi-ios`）
-- Codemagic の `codemagic` App Store Connect API キー連携：未確認
-- 初回ビルド：署名プロファイル未登録で失敗。署名ファイル登録後の再ビルドを実行中
-- TestFlight 招待リンク：未発行。最初のビルド処理後に App Store Connect で外部テストを有効化すると発行される。
+- Codemagic の `codemagic` App Store Connect API キー連携：確認済み（ビルド4をApp Store Connectへアップロード）
+- 最新ビルド：`0.4.0 (4)` のアップロード成功。外部ベータ審査へ提出済み、Appleの審査待ち
+- TestFlight 招待リンク：発行済み（外部ベータ審査の承認待ち）。
+- 外部テストグループ：`爆裂将棋 外部テスター`
+- 審査提出ビルド：`0.4.0 (4)`（2026-12-03、ステータス「審査待ち」）
+- パブリックリンク：<https://testflight.apple.com/join/QJHsGmss>（参加上限100人。承認済みビルドがグループで利用可能になるまで参加不可）
 
 ## TestFlight の招待URLを発行する手順
 
@@ -22,8 +25,8 @@
 2. Codemagic の Team settings → Integrations で App Store Connect API キーを `codemagic` という名前で登録する。API キーはリポジトリへ保存しない。
 3. Codemagic で `ios-testflight` workflow を実行する。App Store Connect の署名証明書・プロビジョニングプロファイルが生成・適用されることを確認する。
 4. ビルドが App Store Connect の TestFlight に処理されたら、内部テスターで起動・保存・AI対局・通知許可の確認をする。
-5. 外部テスターグループを作り、ビルドを Beta App Review に提出する。承認後、Public Link を有効にして人数上限を設定する。
-6. App Store Connect が発行した `https://testflight.apple.com/join/...` をテスターへ共有する。
+5. 外部テスターグループへビルドを追加し、Beta App Review に提出する（提出済み。Appleの審査待ち）。
+6. 審査承認後、発行済みのパブリックリンクをテスターへ共有する。現在のリンクは上記のとおり（100人上限）。
 
 ## テスターへ案内する確認項目
 
