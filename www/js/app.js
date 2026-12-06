@@ -412,6 +412,12 @@
   }, true);
   async function onboard() {
     if (save.onb || save.road['mv1'] || Object.keys(save.road).length) return;
+    /* 言語選択（冒頭） */
+    if (window.I18N && I18N.LANGS) {
+      const btns = I18N.LANGS.map(c => '<button class="ghostbtn" data-v="' + c + '" data-noi18n>' + I18N.LANG_NAMES[c] + '</button>').join('');
+      const lv = await modal('<div class="kaya">' + Art.kaya('calm') + '</div><h3 data-noi18n>🌐 Language / 言語</h3><div class="choices" data-noi18n>' + btns + '</div>');
+      if (lv && lv !== I18N.lang) { I18N.set(lv); return; }
+    }
     const v = await modal('<button class="furibtn" id="obFuri" type="button">ふりがな：' + (save.settings.furi ? 'あり' : 'なし') + '</button><div class="kaya">' + Art.kaya('calm') + '</div><h3>ようこそ、爆裂将棋へ</h3><p>わしはカヤじい。将棋盤の木の精じゃ。<br>おぬしは将棋、どのくらい知っとる？</p><div class="choices">'
       + '<button class="ghostbtn" data-v="new">はじめて<small>駒の動きから、ていねいに教えるぞ</small></button>'
       + '<button class="ghostbtn" data-v="rule">ルールは知っている<small>かんたんな実力判定で、ちょうどいい所から</small></button>'

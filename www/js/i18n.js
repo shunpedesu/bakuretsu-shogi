@@ -1,19 +1,35 @@
-/* 英語表示。画面に出た日本語を、辞書（js/i18n-en.js）で英語に置きかえる。
+/* 多言語表示。画面に出た日本語を、辞書（js/i18n-*.js）で各言語に置きかえる。
    app.js などのロジックには手を入れず、文字の表示だけを変える方式。
-   ・言語は localStorage の bakusho-lang（なければ端末の言語。日本語以外なら英語）
+   ・言語は localStorage の bakusho-lang（なければ端末の言語。日本語以外ならその言語か英語）
    ・文字は MutationObserver で見張り、出てきたらすぐ置きかえる（描画前なのでちらつかない）
    ・辞書にない日本語は、文の断片（「あと」「マスあるぞ」など）をつないで訳す
    ・駒の字（.koma）は漢字のまま。段の漢数字は a〜i、棋譜は ☗P-7f の形にする
-   ・訳がない文字は I18N.missing に記録（テスターモードで確認用） */
+   ・訳がない文字は I18N.missing に記録（テスターモードで確認用）
+   対応言語: ja, en, zh, ko, vi, fr, es, de */
 (function () {
   'use strict';
   const KEY = 'bakusho-lang';
+  const LANGS = ['ja', 'en', 'zh', 'ko', 'vi', 'fr', 'es', 'de'];
+  const LANG_NAMES = { ja: '日本語', en: 'English', zh: '中文', ko: '한국어', vi: 'Tiếng Việt', fr: 'Français', es: 'Español', de: 'Deutsch' };
+  /* 端末言語からアプリ言語を判定 */
+  function detectLang() {
+    const nav = (navigator.language || 'ja').toLowerCase();
+    if (/^ja\b/.test(nav)) return 'ja';
+    if (/^zh\b/.test(nav)) return 'zh';
+    if (/^ko\b/.test(nav)) return 'ko';
+    if (/^vi\b/.test(nav)) return 'vi';
+    if (/^fr\b/.test(nav)) return 'fr';
+    if (/^es\b/.test(nav)) return 'es';
+    if (/^de\b/.test(nav)) return 'de';
+    return 'en'; /* その他は英語フォールバック */
+  }
   let lang = 'ja';
-  try { lang = localStorage.getItem(KEY) || (/^ja\b/i.test(navigator.language || 'ja') ? 'ja' : 'en'); } catch (e) { }
-  if (lang !== 'en') lang = 'ja';
+  try { lang = localStorage.getItem(KEY) || detectLang(); } catch (e) { }
+  if (!LANGS.includes(lang)) lang = 'en';
   const JP = /[぀-ヿ㐀-鿿！-～「」『』（）。、・…]/;
   const HAS_KANA_KANJI = /[぀-ヿ㐀-鿿]/;
-  const DICT = window.I18N_EN || {};
+  const I18N_DICT = window.I18N_DICT || {};
+  const DICT = (lang !== 'ja' && I18N_DICT[lang]) ? I18N_DICT[lang] : (I18N_DICT['en'] || window.I18N_EN || {});
   const missing = new Set();
 
   /* ---------- 棋譜：▲７六歩 → ☗P-7f ---------- */
@@ -167,7 +183,7 @@
     let n; while ((n = tw.nextNode())) { if (n.nodeType === 3) textNode(n); else attrs(n); }
   }
   function start() {
-    document.documentElement.lang = 'en'; document.documentElement.classList.add('lang-en');
+    document.documentElement.lang = lang; document.documentElement.classList.add('lang-en');
     const css = document.createElement('style'); css.textContent = 'html.lang-en #obFuri{display:none}html.lang-en .lvl.rec::after{content:"Recommended"}html.lang-en .qtg b{font-size:10px;letter-spacing:0;white-space:nowrap}html.lang-en body{word-break:normal;overflow-wrap:break-word}';
     document.head.appendChild(css);
     walk(document.documentElement);
@@ -187,11 +203,12 @@
     const v = document.getElementById('vSettings'); if (!v || document.getElementById('setLang')) return;
     const h = document.createElement('div'); h.className = 'sec-h'; h.dataset.noi18n = ''; h.textContent = 'Language / 言語';
     const box = document.createElement('div'); box.className = 'sets'; box.dataset.noi18n = '';
-    box.innerHTML = '<label class="set"><span>Language / 言語<small>English / 日本語</small></span><select id="setLang"><option value="ja">日本語</option><option value="en">English</option></select></label>';
+    const opts = LANGS.map(c => '<option value="' + c + '">' + LANG_NAMES[c] + '</option>').join('');
+    box.innerHTML = '<label class="set"><span>Language / 言語</span><select id="setLang">' + opts + '</select></label>';
     v.insertBefore(box, v.firstChild); v.insertBefore(h, box);
     const sel = box.querySelector('select'); sel.value = lang;
     sel.onchange = () => { try { localStorage.setItem(KEY, sel.value); } catch (e) { } location.reload(); };
-    if (lang === 'en') {
+    if (lang !== 'ja') {
       /* ふりがなは日本語だけの機能 */
       const fr = document.getElementById('setFuri'); const row = fr && fr.closest('.set'); if (row) row.hidden = true;
       if (window.Furi && Furi.set) { try { Furi.set(false); } catch (e) { } Furi.set = () => { }; }
@@ -199,8 +216,8 @@
     }
   }
 
-  window.I18N = { lang, t, missing, set(l) { try { localStorage.setItem(KEY, l); } catch (e) { } location.reload(); } };
-  if (lang === 'en') start();
+  window.I18N = { lang, t, missing, LANGS, LANG_NAMES, set(l) { try { localStorage.setItem(KEY, l); } catch (e) { } location.reload(); } };
+  if (lang !== 'ja') start();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setupSetting); else setupSetting();
   window.addEventListener('load', setupSetting);
 })();

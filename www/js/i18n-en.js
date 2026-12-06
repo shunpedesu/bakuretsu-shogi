@@ -1,5 +1,6 @@
-/* 英語辞書（自動生成：tools/i18n/build_dict.py から）。キー＝日本語の表示断片、値＝英語 */
-window.I18N_EN = {
+/* 英語辞書（自動生成）*/
+window.I18N_DICT=window.I18N_DICT||{};
+window.I18N_DICT["en"] = {
 "/ 7日　連続": "/ 7 days · streak ",
 "10級": "10 kyu",
 "11級": "11 kyu",
@@ -949,3 +950,4 @@ window.I18N_EN = {
 "？": "?",
 "［テスターモード］": " [Tester mode]"
 };
+window.I18N_EN = window.I18N_DICT["en"];
