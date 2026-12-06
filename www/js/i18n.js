@@ -108,7 +108,8 @@
       .replace(/(\d)([a-z]{2,})/g, '$1 $2');
   }
   function t(raw) {
-    if (lang !== 'en' || !raw || !HAS_KANA_KANJI.test(raw) && !/[▲△０-９「」。]/.test(raw)) return raw;
+    /* 日本語以外はすべて訳す（以前は lang !== 'en' で英語以外が素通りしていた） */
+    if (lang === 'ja' || !raw || !HAS_KANA_KANJI.test(raw) && !/[▲△０-９「」。]/.test(raw)) return raw;
     const s = raw.replace(/​/g, '');
     const lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim();
     if (!core) return raw;
