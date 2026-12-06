@@ -12,7 +12,7 @@ if errorlevel 1 (
   exit /b 1
 )
 echo linking... >> deploy_log.txt
-call npx --yes vercel@59.10.0 link --yes --project bakuretsu-shogi --scope team_DEVj2yi4DRszpkMFlnwQeOHW >> deploy_log.txt 2>&1
+if not exist ".vercel\project.json" call npx --yes vercel@59.10.0 link --yes --project bakuretsu-shogi --scope team_DEVj2yi4DRszpkMFlnwQeOHW >> deploy_log.txt 2>&1
 echo deploying... >> deploy_log.txt
 call npx --yes vercel@59.10.0 deploy --prod --yes --scope team_DEVj2yi4DRszpkMFlnwQeOHW >> deploy_log.txt 2>&1
 echo EXIT %ERRORLEVEL% >> deploy_log.txt
