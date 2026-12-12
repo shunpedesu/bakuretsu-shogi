@@ -1,6 +1,6 @@
 # App Store 掲載情報（下書き）
 
-App Store Connect のアプリレコードは 2026-12-02 に作成済み。App Review への提出・本番公開は、しゅんぺさんの「公開して」があってから行う。
+App Store Connect のアプリレコードは 2026-12-02 に作成済み。2026-12-12、バージョン0.7.1（ビルド2）とサブスクリプショングループ、月額サブスクリプション2件をApp Reviewへ再提出。審査通過後は自動公開する設定。再ビルドは行っていない。
 
 ## 基本
 
@@ -12,9 +12,9 @@ App Store Connect のアプリレコードは 2026-12-02 に作成済み。App R
 | SKU | bakuretsu-shogi-ios |
 | 発行元（表示名） | 寄り道クリエイティブ |
 | カテゴリ | ゲーム ＞ ボード（サブ：教育） |
-| 価格 | 無料（アプリ内課金なし・広告なし） |
+| 価格 | 無料（アプリ内課金あり・広告なし） |
 | 対応端末 | iPhone のみ（縦向き） |
-| 年齢区分 | 4+（暴力・課金・外部リンクなし） |
+| 年齢区分 | App Store Connectの現行設定を確認 |
 | キッズカテゴリ | 申請しない（審査が厳しくなるため。子どもも遊べる一般向けとして出す） |
 
 ## キーワード（100字まで・カンマ区切り）
@@ -48,6 +48,8 @@ App Store Connect のアプリレコードは 2026-12-02 に作成済み。App R
 
 広告はありません。進み具合はこのiPhoneの中にだけ保存され、外部に送信しません。
 
+利用規約（標準Apple EULA）：https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 将棋エンジン：Fairy-Stockfish（GPLv3）。本アプリのプログラムはオープンソースとして公開しています。
 
 ## URL
@@ -57,6 +59,7 @@ App Store Connect のアプリレコードは 2026-12-02 に作成済み。App R
 | プライバシーポリシー | https://shunpedesu.github.io/privacy.html | 対象アプリ一覧に「爆裂将棋」を追記する必要あり |
 | サポートURL | （要決定）個人サイトの作品ページ、またはプライバシーポリシーの問い合わせ欄 | 未 |
 | ソースコード（GPL） | https://github.com/shunpedesu/bakuretsu-shogi | 公開済み（キャラクター草案・原画などは除外。素材は `ASSETS_LICENSE.md` 参照） |
+| 利用規約（標準Apple EULA） | https://www.apple.com/legal/internet-services/itunes/dev/stdeula/ | 2026-12-12、App Store説明文へ追記（審査指摘対応） |
 | TestFlight 外部テストURL | App Store Connect で外部テストを有効化後に発行 | 未発行。ビルド未アップロード（手順は `ios-wrapper/TESTFLIGHT.md`） |
 
 ## App のプライバシー（App Store Connect の質問）
