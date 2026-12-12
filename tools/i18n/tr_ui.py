@@ -433,7 +433,7 @@ T = {
 '効果音': 'Sound effects', '悪手・疑問手を知らせる': 'Flag blunders and dubious moves', 'オフでも振り返りでは見られます': 'You can still see them in review when off',
 'ふりがな': 'Furigana', '将棋のことばや むずかしい漢字に読みをつける': 'Adds readings to shogi terms and difficult kanji (Japanese only)',
 'プレイ中のBGM': 'Music while playing', '選ぶと少し試し聴きできる': 'Select one to hear a short preview',
-'ゆったり「縁側」': 'Easy "Veranda"', 'しずか「月見」': 'Quiet "Moon Viewing"', 'じっくり「布陣」': 'Steady "Formation"',
+'本編「爆裂」': 'Main theme "Bakuretsu"', 'しずか「月見」': 'Quiet "Moon Viewing"', 'じっくり「布陣」': 'Steady "Formation"',
 'かっこいい「死闘」': 'Cool "Death Match"', 'ドーパミン「必殺」': 'Dopamine "Finisher"',
 '文字を大きく': 'Larger text', 'ボタンや説明の文字を1割大きく（盤の大きさは変わらない）': 'Buttons and text 10% larger (board size stays the same)',
 '演出をひかえめにする': 'Reduce effects', '揺れ・フラッシュ・爆発・カットインを止める（対局画面の「演出」ボタンと同じ）': 'Stops shakes, flashes, explosions and cut-ins (same as the "Effects" button in games)',

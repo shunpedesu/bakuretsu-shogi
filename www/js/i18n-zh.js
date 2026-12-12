@@ -233,7 +233,7 @@ window.I18N_DICT["zh"] = {
 "やめますか？": "要退出吗？",
 "やめる": "退出",
 "ゆったり": "Easy",
-"ゆったり「縁側」": "Easy \"Veranda\"",
+"本編「爆裂」": "Main theme \"Bakuretsu\"",
 "ようこそ、爆裂将棋へ": "欢迎来到爆裂将棋",
 "よう来た。今日も一手ずつじゃ。": "Welcome. One move at a time today, too.",
 "よう頑張った。次の関所が開いたぞ。": "Well done. The next checkpoint is open.",
