@@ -803,3 +803,49 @@ h3,.sh-t,.btn .t,.cutin-t,.today-h b{text-wrap:balance}
 .bubble .say-off{visibility:hidden}
 .bubble.talking{animation:sayPop .35s ease-out}
 @keyframes sayPop{0%{transform:scale(.92)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+/* ===== AI対局：ライバル（相手の駒の精がしゃべる・表情が変わる） ===== */
+.rival{display:flex;align-items:stretch;gap:8px;margin:0 0 4px}
+body.focus .rival{margin-left:6px;margin-right:6px}
+.rival .rv-face{position:relative;width:74px;height:74px;flex:none}
+.rival .rv-face .chr{border:2.5px solid var(--ink);background-color:var(--paper)}
+.rv-face[data-mark]:not([data-mark=""])::after{content:attr(data-mark);position:absolute;right:-8px;top:-10px;font-size:20px;line-height:1;filter:drop-shadow(1px 1px 0 var(--paper))}
+.rv-face.rx{animation:rvRx .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes rvRx{0%{transform:scale(.86)}100%{transform:scale(1)}}
+.rv-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rv-top{display:flex;align-items:center;gap:6px;min-height:18px}
+.rv-top b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rv-top em{font-style:normal;font-size:10px;font-weight:900;padding:0 5px;border:1.5px solid var(--ink);background:var(--card,var(--paper));white-space:nowrap}
+.rv-top em[data-t=up]{background:var(--ink);color:var(--paper)}
+.rv-top em[data-t=dn]{border-color:var(--shu);color:var(--shu)}
+.rv-top span{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.rv-say{position:relative;flex:1;min-height:40px;display:flex;align-items:center;padding:4px 9px;font-size:14px;font-weight:700;line-height:1.35;border:2px solid var(--ink);background:var(--card,var(--paper));box-shadow:2px 2px 0 var(--sh)}
+.rv-say:empty{visibility:hidden}
+.rv-say::before{content:"";position:absolute;left:-8px;top:10px;border:6px solid transparent;border-right:7px solid var(--ink);border-left:0}
+.rv-say.pop{animation:sayPop .35s ease-out}
+.rv-say[data-tone=hurt]{border-color:var(--shu);color:var(--shu)}
+.rv-say[data-tone=pow]{background:var(--ink);color:var(--paper)}
+.rv-eval{display:flex;align-items:center;gap:6px}
+.rv-eval small{font-size:10px;font-weight:700;color:var(--muted)}
+#vMatch .rv-eval .meter{flex:1;width:auto;height:8px;margin:0}
+#vMatch .pbar.opp{min-height:40px}
+/* 対局前のライバル紹介 */
+.rvcard{display:flex;gap:10px;align-items:flex-start;margin:10px 0 2px;padding:10px;border:2.5px solid var(--ink);background:var(--card,var(--paper));box-shadow:3px 3px 0 var(--sh)}
+.rvcard .rv-face{width:76px;height:76px;flex:none}
+.rvcard .rv-face .chr{border:2px solid var(--ink);background-color:var(--paper)}
+.rvc-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rvc-b small{font-size:10px;font-weight:900;color:var(--shu);letter-spacing:.1em}
+.rvc-b b{font-size:18px;display:flex;align-items:center;gap:6px}
+.rvc-b b i{font-style:normal;font-size:11px;border:1.5px solid var(--ink);padding:0 4px}
+.rvc-b p{margin:0;font-size:12px;color:var(--muted);line-height:1.5}
+.rvc-say{font-size:13px;font-weight:700;margin-top:2px}
+.rvc-rec{font-size:11px;font-weight:700;color:var(--muted)}
+/* 終局：ライバルの大きな顔とひとこと */
+.endface{width:132px;height:132px;margin:0 auto 6px;position:relative}
+.endface .chr{border:3px solid var(--ink);background-color:var(--paper);box-shadow:4px 4px 0 var(--shu)}
+.endface.lose .chr{animation:chrHurt .7s ease-out both;filter:grayscale(1) contrast(.85)}
+.endface.win .chr{animation:chrPow .55s cubic-bezier(.2,1.6,.4,1) both}
+.endsay{font-size:14px;font-weight:700;line-height:1.5;margin:4px 0 2px;text-align:center}
+.endsay b{display:block;font-size:11px;color:var(--muted)}
+.endrec{font-size:12px;color:var(--muted)}
+.sharebtn{display:block;margin:10px auto 0;padding:8px 18px;font-size:13px;font-weight:900;border:2px solid var(--ink);background:var(--card,var(--paper));color:var(--ink);cursor:pointer}
+@media (max-height:700px){.rival .rv-face{width:50px;height:50px}.rv-say{min-height:28px;font-size:12px}.endface{width:96px;height:96px}}

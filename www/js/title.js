@@ -24,7 +24,7 @@
   ver.addEventListener('click', e => {
     e.stopPropagation();
     const now = Date.now(); taps = now - tapT < 1500 ? taps + 1 : 1; tapT = now;
-    if (taps < 7 || !window.__app) return; taps = 0;
+    if (taps < 7 || !window.__app || typeof __app.toggleTester !== 'function') return; taps = 0; /* テスターモードは課金の安全のため廃止済み。関数がなければ何もしない */
     const on = __app.toggleTester(); ver.textContent = verText() + (on ? '　上限なしで使えます' : '　テスターモードを切りました');
   });
   document.body.classList.add('titling');

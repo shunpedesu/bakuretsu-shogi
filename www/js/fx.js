@@ -56,7 +56,7 @@
   function boom(x, y, lv, word, cell) {
     lv = Math.max(1, Math.min(6, lv)); const big = Math.min(W, H);
     if (reduce || calm()) { if (word) stamp(word, 54, -6, 700); return; }
-    flash(.12 + lv * .04); shake(4 + lv * 3, 200 + lv * 40);
+    flash(.12 + lv * .04); shake(4 + lv * 3, 200 + lv * 40); if (lv >= 3) buzz(lv >= 6 ? [40, 30, 70] : 12 + lv * 6);
     focus(x, y, big * .08, big * .9, 30 + lv * 14, INK, 300 + lv * 40);
     star(x, y, (cell || 40) * (1 + lv * .25), PAPER, 380);
     ring(x, y, big * (.25 + lv * .08), 8 + lv * 2, INK, 460);
@@ -66,6 +66,8 @@
     if (lv >= 4) focus(W / 2, H * .42, big * .25, big * 1.2, 60, SHU, 380, 80);
     if (word) stamp(word, Math.round(50 + lv * 9), -8 + Math.random() * 10, 620 + lv * 50);
   }
+  /* 端末の振動（対応端末のみ。演出オフでは振動しない） */
+  function buzz(p) { if (calm() || reduce) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { } }
   function soft(x, y) { if (reduce || calm()) return; ring(x, y, 46, 4, INK, 360); splat(x, y, 6, .7); }
 
   /* ---------- 音 ---------- */
@@ -111,5 +113,5 @@
     if (b.closest('.cell,.hp,.hand,.board,[data-nodon]')) return;
     initAudio(); sfx('don', b.classList.contains('cta') ? 2 : 1);
   }, true);
-  window.FX = { setTheme, boom, soft, stamp, shake, flash, confetti, sfx, initAudio, setSound: v => { on = v; }, reduce };
+  window.FX = { setTheme, boom, soft, stamp, buzz, shake, flash, confetti, sfx, initAudio, setSound: v => { on = v; }, reduce };
 })();

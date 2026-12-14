@@ -2,6 +2,8 @@
 (function () {
   'use strict';
   const S = Shogi, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  /* 新しく足した表示は、辞書の断片つなぎに頼らず英語を直接持つ（日本語以外は英語） */
+  const tl = (ja, en) => (window.I18N && I18N.lang !== 'ja' ? en : ja);
   const RANKS = ['15級', '14級', '13級', '12級', '11級', '10級', '9級', '8級', '7級', '6級', '5級', '4級', '3級', '2級', '1級', '初段'];
   const PNAME = { 1: '歩', 2: '香', 3: '桂', 4: '銀', 5: '金', 6: '角', 7: '飛車', 8: '王', 9: 'と金', 13: '馬', 14: '龍' };
   const PTIP = {
@@ -413,7 +415,8 @@
   async function onboard() {
     if (save.onb || save.road['mv1'] || Object.keys(save.road).length) return;
     /* 言語選択（冒頭） */
-    if (window.I18N && I18N.LANGS) {
+    /* 日本語の端末では聞かずに日本語で始める（言語は設定からいつでも変えられる） */
+    if (window.I18N && I18N.LANGS && I18N.lang !== 'ja') {
       const btns = I18N.LANGS.map(c => '<button class="ghostbtn" data-v="' + c + '" data-noi18n>' + I18N.LANG_NAMES[c] + '</button>').join('');
       const lv = await modal('<div class="kaya">' + Art.kaya('calm') + '</div><h3 data-noi18n>🌐 Language / 言語</h3><div class="choices" data-noi18n>' + btns + '</div>');
       if (lv && lv !== I18N.lang) { I18N.set(lv); return; }
@@ -1018,6 +1021,15 @@
     { id: 'h4', name: '四枚落ち', sub: '飛・角・香なし', lv: 5, sfen: '1nsgkgsn1/9/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1' },
     { id: 'h2', name: '二枚落ち', sub: '飛車と角なし', lv: 6, sfen: 'lnsgkgsnl/9/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1' },
     { id: 'hr', name: '飛車落ち', sub: '飛車なし', lv: 8, sfen: 'lnsgkgsnl/7b1/ppppppppp/9/9/9/PPPPPPPPP/1B5R1/LNSGKGSNL w - 1' }];
+  /* 対局前：今日の相手（駒の精）の顔・性格・通算成績 */
+  function rivalCardUI(hc) {
+    const box = $('#rivalCard'); if (!box) return;
+    const H = hc && HC.find(x => x.id === setupHc), lv = H ? H.lv : setupLevel, ri = Rival.info(lv);
+    const vs = save.games.filter(x => x.lv === lv && (H ? x.hc === H.id : !x.hc)), w = vs.filter(x => x.win).length, l = vs.filter(x => x.win === false).length;
+    const face = Chars.has(ri.key) ? Chars.art(ri.key, 0).outerHTML : Art.spirit(lv);
+    Rival.setup(lv); const hello = Rival.pick('start');
+    box.innerHTML = '<div class="av rv-face">' + face + '</div><div class="rvc-b"><small>' + tl('今日の相手', 'TODAY\'S RIVAL') + '</small><b>' + ri.name + (ri.moji ? '<i>' + ri.moji + '</i>' : '') + '</b><p>' + ri.seikaku + '</p><div class="rvc-say"' + (window.I18N && I18N.lang !== 'ja' ? ' data-noi18n' : '') + '>「' + hello + '」</div><span class="rvc-rec">' + (vs.length ? tl('これまで ' + w + '勝' + l + '敗', 'Record: ' + w + 'W ' + l + 'L') : tl('はじめての対戦', 'First match')) + '</span></div>';
+  }
   function setupUI() {
     topUI(); const el = $('#levelList'); el.innerHTML = '';
     $('#matchRankNote').innerHTML = 'あなたは今 <b>' + RANKS[save.rank] + '</b>。ここで勝っても級は変わらない（級は「初段への道」の昇級戦で上がる）。<button class="linkbtn" id="matchRankHelp" type="button">昇級のしかた ›</button>'; $('#matchRankHelp').onclick = rankHelp;
@@ -1034,6 +1046,7 @@
       if (setupLevel === null) setupLevel = Math.min(15, save.rank);
       RANKS.forEach((r, i) => { const b = document.createElement('button'); b.className = 'lvl' + (i === setupLevel ? ' on' : '') + (i === Math.min(15, save.rank) ? ' rec' : ''); b.textContent = r; b.disabled = i > save.rank + 3; b.onclick = () => { setupLevel = i; FX.sfx('tap'); setupUI(); }; el.appendChild(b); });
     }
+    rivalCardUI(hc);
     $$('#sideSeg button').forEach(b => { b.classList.toggle('on', b.dataset.v === setupSide); b.onclick = () => { setupSide = b.dataset.v; FX.sfx('tap'); setupUI(); }; });
     AI.ready.then(k => { $('#engNote').textContent = k === 'sf' ? '思考エンジン：Fairy-Stockfish（端末内で動作）' : k === 'lite' ? 'この端末では簡易AIで対局します（評価の精度は下がります）' : ''; });
   }
@@ -1054,14 +1067,15 @@
     G = { o, level: o.level, lossKey: H ? H.id : o.level, eff: Math.max(0, o.level - mercy), me: side, pos: S.fromSfen(H ? H.sfen : S.START), hist: [], recs: [], over: false, hints: 3, pre: null, combo: 0, evals: [0] };
     G.picker = new Picker(mb, () => G.pos, m => mCommit(m));
     mb.setViewer(side); show('play'); mToggles();
-    $('#oppAv').innerHTML = Art.spirit(o.level); $('#oppName').textContent = H ? '上手の駒の精（' + H.name + '）' : RANKS[o.level] + 'の駒の精' + (o.boss ? '（昇級戦）' : '');
+    Rival.setup(o.level); G.rv = { big: 0 };
+    $('#oppName').textContent = Rival.info(o.level).name + (H ? '（上手・' + H.name + '）' : '（' + RANKS[o.level] + (o.boss ? '・昇級戦' : '') + '）');
     $('#bUndo').disabled = !!o.boss; $('#hintN').textContent = G.hints; $('#bHint').disabled = false;
     mState(); mRender(); setEval(0);
     await AI.ready;
     FX.sfx('start'); FX.stamp(H ? H.name : side === 0 ? '先手番' : '後手番', 60, -5, 900);
     await new Promise(r => setTimeout(r, 900));
     if (!G || G.over) return;
-    FX.stamp('お願いします', 46, -3, 900);
+    FX.stamp('お願いします', 46, -3, 900); Rival.say('start');
     if (G.pos.side !== G.me) mLater(aiTurn, 700); else myTurn();
   }
   /* 対局画面の「音」「演出」ボタン（設定の効果音・演出をひかえめにする と同じスイッチ） */
@@ -1085,7 +1099,7 @@
     const lo = G.lastOpp && G.lastOppMove, arrows = lo ? [{ from: lo.drop ? -1 : lo.from, to: lo.to, cls: 'opp' }] : undefined;
     mb.render(G.pos, Object.assign({ sel: G.picker.sel, targets: G.picker.targets(), last: G.last || [], lastOpp: !!lo, arrows, topName: '相手', botName: '持駒' }, extra || {}));
   }
-  function setEval(cp) { /* 自分から見た形勢。±1500 を端とする */ const w = 50 + Math.max(-48, Math.min(48, cp / 1500 * 48)); $('#evalBar').style.width = w + '%'; }
+  function setEval(cp) { /* 自分から見た形勢。±1500 を端とする */ const w = 50 + Math.max(-48, Math.min(48, cp / 1500 * 48)); $('#evalBar').style.width = w + '%'; Rival.mood(cp); }
   function myTurn() {
     if (!G || G.over) return;
     G.picker.lock = false; mState(G.lastOpp && G.lastOppJa ? '指した手：<b class="lastmv">' + G.lastOppJa + '</b>' : ''); mRender();
@@ -1116,8 +1130,34 @@
       G.evals.push(after); setEval(after);
       gradeFx(m, { id: g });
     }
+    rivalAfterMine(before, m, rec.grade, after);
     G.aiRes = a;
     mLater(aiTurn, 260);
+  }
+  /* ライバルの反応。そのときいちばん強いきっかけを1つだけ言う */
+  const BIG = [4, 5, 6, 7, 10, 11, 12, 13, 14];
+  function rivalSwing(cp) {
+    /* 形勢が大きく傾いたら一度だけ言う。互角近くに戻ったら、また言えるようにする */
+    if (cp == null) return null; const r = G.rv;
+    if (Math.abs(cp) < 300) { r.big = 0; return null; }
+    if (cp >= 800 && r.big !== 1) { r.big = 1; return 'behind'; }
+    if (cp <= -800 && r.big !== -1) { r.big = -1; return 'ahead'; }
+    return null;
+  }
+  function rivalAfterMine(before, m, g, cp) {
+    if (!G || G.over) return;
+    const cap = !m.drop && before.b[m.to] ? Math.abs(before.b[m.to]) : 0;
+    const sw = rivalSwing(cp);
+    const tr = S.inCheck(G.pos, 1 - G.me) ? 'checked' : m.pr ? 'promo' : BIG.includes(cap) ? 'ouch'
+      : g === 'best' && (cap || Math.random() < .6) ? 'hit' : g === 'good' && Math.random() < .4 ? 'hit'
+      : (g === 'bad' || g === 'dubious') ? 'smug' : sw === 'behind' ? 'behind' : cap ? 'ouch' : Math.random() < .25 ? 'idle' : null;
+    if (tr) { Rival.say(tr); if (tr === 'checked' || tr === 'ouch') FX.buzz(25); }
+  }
+  function rivalAfterAI(before, m) {
+    const cap = !m.drop && before.b[m.to] ? Math.abs(before.b[m.to]) : 0;
+    const sw = rivalSwing(G.evals[G.evals.length - 1]);
+    const tr = S.inCheck(G.pos, G.me) ? 'check' : sw === 'ahead' ? 'ahead' : cap && (cap !== 1 || Math.random() < .5) ? 'take' : null;
+    if (tr) Rival.say(tr);
   }
   const GNAME = { best: '最善手！', good: '好手！', ok: 'まずまず', dubious: '疑問手…', bad: '悪手…' };
   function gradeFx(m, g, mate) {
@@ -1156,7 +1196,8 @@
     G.recs.push({ ply: G.hist.length, side: 1 - G.me, usi: S.moveUsi(m), ja: S.moveJa(before, m), sfen: S.toSfen(before) });
     FX.sfx('move'); mRender({ arrive: m.to }); kifu(before, m);
     if (S.isMate(G.pos)) { FX.sfx('lose'); FX.stamp('詰み', 70, -4, 900, '#15130f'); Chars.cutin(8, 'ま、参りました…', { frame: 2, dur: 1300 }); return mEnd(false, '詰み'); }
-    if (S.inCheck(G.pos, G.me)) { FX.sfx('check'); FX.stamp('王手', 56, -6, 700); Chars.cutin(8, '王手されたぁ！', { frame: 1, dur: 800 }); }
+    if (S.inCheck(G.pos, G.me)) { FX.sfx('check'); FX.buzz([30, 40, 30]); FX.stamp('王手', 56, -6, 700); Chars.cutin(8, '王手されたぁ！', { frame: 1, dur: 800 }); }
+    rivalAfterAI(before, m);
     if (G.hist.length >= 320) return mEnd(null, '手数制限');
     myTurn();
   }
@@ -1166,11 +1207,11 @@
     const R = G; const a = await G.pre; if (R !== G || !a || !a.lines[0]) return;
     G.hints--; $('#hintN').textContent = G.hints; if (!G.hints) $('#bHint').disabled = true;
     const u = a.lines[0].usi, m = S.legal(G.pos).find(x => S.moveUsi(x) === u); if (!m) return;
-    const hm = { [m.to]: 'ans' }; if (!m.drop) hm[m.from] = 'ans'; FX.stamp('ここじゃ', 40, -4, 700); mRender({ marks: hm, arrows: [{ from: m.drop ? -1 : m.from, to: m.to }], ghost: m.drop ? { sq: m.to, v: G.me === 0 ? m.t : -m.t } : null });
+    const hm = { [m.to]: 'ans' }; if (!m.drop) hm[m.from] = 'ans'; FX.stamp('ここじゃ', 40, -4, 700); Rival.say('hint'); mRender({ marks: hm, arrows: [{ from: m.drop ? -1 : m.from, to: m.to }], ghost: m.drop ? { sq: m.to, v: G.me === 0 ? m.t : -m.t } : null });
   };
   $('#bUndo').onclick = () => {
     if (!G || G.over || G.o.boss || G.pos.side !== G.me || G.hist.length < 2) return;
-    FX.sfx('tap'); AI.stop(); G.pos = G.hist[G.hist.length - 2]; G.hist.length -= 2; G.recs.length = Math.max(0, G.recs.length - 2); G.evals.length = Math.max(1, G.evals.length - 1); G.last = []; G.lastOpp = false; G.combo = 0; myTurn();
+    FX.sfx('tap'); AI.stop(); G.pos = G.hist[G.hist.length - 2]; G.hist.length -= 2; G.recs.length = Math.max(0, G.recs.length - 2); G.evals.length = Math.max(1, G.evals.length - 1); G.last = []; G.lastOpp = false; G.combo = 0; setEval(G.evals[G.evals.length - 1] || 0); Rival.say('undo'); myTurn();
   };
   $('#bResign').onclick = async () => { if (!G || G.over) return; const v = await modal('<h3>投了しますか？</h3><p>負けを認めて対局を終えます。</p><div class="row2"><button class="cta" data-v="no">まだ指す</button><button class="ghostbtn" data-v="yes">投了する</button></div>'); if (v === 'yes' && G && !G.over) mEnd(false, '投了'); };
   async function mEnd(win, why) {
@@ -1186,11 +1227,29 @@
     R.o.onEnd && R.o.onEnd(win);
     const rate = mine.length ? Math.round((cnt('best') + cnt('good')) / mine.length * 100) : 0;
     const head = win ? (why === '投了' ? '相手が投了！' : '勝ち！') : win === false ? (why === '投了' ? '投了' : '負け…') : '引き分け';
-    const v = await modal('<div class="kaya">' + Art.kaya(win ? 'happy' : 'calm') + '</div><h3>' + head + '</h3><p>' + R.hist.length + '手　好手率 <b>' + rate + '%</b><br>最善手 ' + cnt('best') + '・好手 ' + cnt('good') + '・悪手 ' + cnt('bad') + '</p>' + (win && !R.o.boss && !R.o.hc && lvl > save.rank ? '<p style="font-size:13px">' + RANKS[lvl] + 'の駒の精に勝った！ ただ、ここでは級は変わらんぞ。<br>級は「初段への道」の昇級戦で上がる。もう強いと思ったら、設定の<b>実力判定テスト</b>で先の級へ進めるぞ。</p>' : '') + (win === false && (save.loss[lk] || 0) >= 2 ? '<p style="font-size:13px">次の対局では、駒の精が少しだけ手加減してくれるかも。</p>' : '') + '<div class="row2"><button class="cta" data-v="review">振り返る</button><button class="ghostbtn" data-v="again">もう一局</button><button class="ghostbtn" data-v="home">' + (R.o.boss ? '道にもどる' : 'ホームへ') + '</button></div>');
+    /* ライバルの最後のひとこと（大きな顔で）と、この相手との通算成績 */
+    const ri = Rival.info(lvl), line = win === null ? '' : Rival.pick(win ? 'lose' : 'win');
+    if (win !== null) Rival.say(win ? 'lose' : 'win', line);
+    const fr = win ? 2 : win === false ? 1 : 0, face = Chars.has(ri.key) ? Chars.art(ri.key, fr).outerHTML : Art.spirit(lvl);
+    const vs = save.games.filter(x => x.lv === lvl && !x.hc === !R.o.hc), vw = vs.filter(x => x.win).length, vl = vs.filter(x => x.win === false).length;
+    const myName = R.o.hc ? ri.name + '（上手・' + ((HC.find(x => x.id === R.o.hc) || {}).name || '') + '）' : ri.name + '（' + RANKS[lvl] + '）';
+    G.shareText = tl((win ? '爆裂将棋で' + myName + 'に勝った！' : win === false ? '爆裂将棋で' + myName + 'に負けた…次こそ！' : '爆裂将棋で' + myName + 'と引き分け') + ' ' + R.hist.length + '手・好手率' + rate + '%',
+      (win ? 'I beat ' : win === false ? 'I lost to ' : 'I drew with ') + 'a ' + (R.o.hc ? 'handicap' : RANKS[lvl].replace('級', ' kyu').replace('初段', '1 dan')) + ' Piece Spirit in Bakuretsu Shogi! ' + R.hist.length + ' moves, ' + rate + '% good moves');
+    const endP = modal('<div class="endface ' + (win ? 'lose' : win === false ? 'win' : '') + '">' + face + '</div>' + (line ? '<div class="endsay"><b>' + ri.name + '</b><span' + (window.I18N && I18N.lang !== 'ja' ? ' data-noi18n' : '') + '>「' + line + '」</span></div>' : '') + '<h3>' + head + '</h3><p>' + R.hist.length + '手　好手率 <b>' + rate + '%</b><br>最善手 ' + cnt('best') + '・好手 ' + cnt('good') + '・悪手 ' + cnt('bad') + '</p><p class="endrec">' + tl(ri.name + 'との対戦成績　<b>' + vw + '勝' + vl + '敗</b>', 'Record vs this rival: <b>' + vw + 'W ' + vl + 'L</b>') + '</p>' + (win && !R.o.boss && !R.o.hc && lvl > save.rank ? '<p style="font-size:13px">' + RANKS[lvl] + 'の駒の精に勝った！ ただ、ここでは級は変わらんぞ。<br>級は「初段への道」の昇級戦で上がる。もう強いと思ったら、設定の<b>実力判定テスト</b>で先の級へ進めるぞ。</p>' : '') + (win === false && (save.loss[lk] || 0) >= 2 ? '<p style="font-size:13px">次の対局では、駒の精が少しだけ手加減してくれるかも。</p>' : '') + '<div class="row2"><button class="cta" data-v="review">振り返る</button><button class="ghostbtn" data-v="again">' + (win === false ? tl('リベンジ！', 'Rematch!') : 'もう一局') + '</button><button class="ghostbtn" data-v="home">' + (R.o.boss ? '道にもどる' : 'ホームへ') + '</button></div><button class="sharebtn" id="mShare" type="button">' + tl('結果をシェア', 'Share result') + '</button>');
+    const sb = $('#mShare'); if (sb) sb.onclick = e => { e.stopPropagation(); shareResult(G.shareText); };
+    const v = await endP;
     if (rankUp) await rankUpShow();
     if (v === 'review') return reviewUI(R);
     if (v === 'again') return startMatch(Object.assign({}, R.o, { side: null }));
     route(R.o.boss ? 'road' : 'home');
+  }
+  /* 結果のシェア：端末の共有シート。使えなければ X の投稿画面 */
+  async function shareResult(text) {
+    const url = 'https://bakuretsu-shogi.vercel.app/', tx = text + tl(' #爆裂将棋', ' #BakuretsuShogi');
+    FX.sfx('tap');
+    try { if (navigator.share) { await navigator.share({ text: tx, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const w = window.open('https://x.com/intent/post?text=' + encodeURIComponent(tx) + '&url=' + encodeURIComponent(url), '_blank', 'noopener');
+    if (!w) { try { await navigator.clipboard.writeText(tx + ' ' + url); toast(tl('結果をコピーしました', 'Result copied')); } catch (e) { } }
   }
   async function rankUpShow() {
     FX.confetti(140); FX.sfx('rankup'); FX.stamp('昇級！', 90, -6, 1400);
@@ -1313,6 +1372,11 @@
   if (window.Notify) Notify.sync(save);
   if (window.Furi && save.settings.furi) Furi.set(true);
   /* キャラ画像が読み込めたら、ホームのカヤじいを差し替える */
+  /* 駒の精の絵が後から届いたら、対局前のライバル紹介と対局中の顔を描き直す */
+  addEventListener('char-loaded', e => {
+    if (cur === 'match') rivalCardUI(setupMode === 'hc');
+    if (cur === 'play' && G && String(Rival.key) === String(e.detail)) Rival.face(0, '');
+  });
   addEventListener('chars-ready', () => { if (cur === 'home') $('#kayaHome').innerHTML = Art.kaya(save.today.plan.every(p => save.today.done.includes(p.k + (p.id || '')) || (p.k === 'node' && save.road[p.id])) ? 'happy' : 'calm'); });
   Billing.onChange(() => { if (cur === 'settings') settingsUI(); });
   Billing.init();

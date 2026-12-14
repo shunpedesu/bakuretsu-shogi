@@ -92,6 +92,7 @@
       <p class="lead hc-lead" id="hcLead" hidden><b>駒落ち：</b>相手（上手）が駒を減らして指す、昔からの入門のしかた。相手が先に指す。勝てたら、落とす駒を減らしていこう。</p>
       <div class="sec-h" id="levelHead">相手の強さ</div>
       <div class="levels" id="levelList"></div>
+      <div class="rvcard" id="rivalCard"></div>
       <div class="sec-h" id="sideHead">手番</div>
       <div class="seg" id="sideSeg"><button data-v="r" class="on">振り駒</button><button data-v="0">先手</button><button data-v="1">後手</button></div>
       <button class="cta" id="matchStart">対局開始</button>
@@ -100,7 +101,8 @@
 
     <!-- 対局 -->
     <section class="view" id="vMatch">
-      <div class="pbar opp"><div class="av" id="oppAv"></div><div class="nm"><b id="oppName">AI</b><div class="meter" title="形勢"><i id="evalBar"></i></div><span id="oppState"></span></div><div class="hslot" id="oppHand"></div><div class="qtg"><button id="tSound" type="button" aria-label="音のオン・オフ"><b>音</b><small>ON</small></button><button id="tFx" type="button" aria-label="揺れ・爆発などの演出のオン・オフ"><b>演出</b><small>ON</small></button></div></div>
+      <div class="rival"><div class="av rv-face" id="oppAv"></div><div class="rv-body"><div class="rv-top"><b id="oppName">AI</b><em id="oppMood" data-noi18n></em><span id="oppState"></span></div><div class="rv-say" id="oppSay" aria-live="polite"></div><div class="rv-eval"><small>形勢</small><div class="meter" title="形勢"><i id="evalBar"></i></div></div></div></div>
+      <div class="pbar opp"><div class="hslot" id="oppHand"></div><div class="qtg"><button id="tSound" type="button" aria-label="音のオン・オフ"><b>音</b><small>ON</small></button><button id="tFx" type="button" aria-label="揺れ・爆発などの演出のオン・オフ"><b>演出</b><small>ON</small></button></div></div>
       <div id="matchBoard"></div>
       <div class="pbar me"><div class="hslot" id="meHand"></div><span class="sr" id="meState" aria-live="polite"></span><div class="mtools"><button id="bHint">ヒント<i id="hintN">3</i></button><button id="bUndo">待った</button><button id="bResign">投了</button></div></div>
       <div class="kifu" id="kifuLine"></div>
@@ -251,6 +253,7 @@
 <script src="js/ai.js"></script>
 <script src="js/chars.js"></script>
 <script src="js/kaya.js"></script>
+<script src="js/rival.js"></script>
 <script src="js/release.js"></script>
 <script src="js/notify.js"></script>
 <script src="js/bgm.js"></script>

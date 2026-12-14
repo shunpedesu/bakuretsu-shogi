@@ -41,7 +41,7 @@
   const img = {};
   function load(key, file) {
     const im = new Image();
-    im.onload = () => { img[key] = { url: im.src, frames: im.width / im.height > 1.8 ? 3 : 1 }; if (key === 'kaya') dispatchEvent(new Event('chars-ready')); };
+    im.onload = () => { img[key] = { url: im.src, frames: im.width / im.height > 1.8 ? 3 : 1 }; if (key === 'kaya') dispatchEvent(new Event('chars-ready')); dispatchEvent(new CustomEvent('char-loaded', { detail: key })); };
     im.src = 'chars/' + file;
   }
   /* 置いてある画像だけを読む（manifest はビルドで作る）。同名の png/jpg/webp どれでもよい */
