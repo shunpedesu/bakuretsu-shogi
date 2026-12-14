@@ -46,5 +46,5 @@
 - 上の途中停止の続きを完了。zh/ko/vi/fr/es/de の全948項目を訳し、tools/i18n/full_<lang>.json に保存（zh.tsv は組み込み済み。「寄り道クリエイティブ」は Yorimichi Creative に）。
 - 組み込みは Python なしで動く node スクリプト：npm run i18n（tools/i18n/build_full.js）。build_dict.py を使った後も必ずこれを実行する。
 - 解説ひな形 PAT・駒名・CTX・「おすすめ」CSS・二重翻訳防止（WeakMap）も対応済み。ブラウザで6言語のホーム・道・道場・図鑑・ノート・設定・対局を確認し、かなの残りなし。npm test 全件通過。
-- 状態：コミット・push 済み、**未公開**（公開は deploy.bat、または「公開して」と依頼）。
+- 状態：コミット・push 済み、**公開済み**（2026-12-14、Deployment ID dpl_Cpi8xGo86R84LDjs86A2odG4S2dy）。
 - 残り：冒険（journey）は日本語／英語のみ。

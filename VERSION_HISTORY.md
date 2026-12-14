@@ -1,6 +1,7 @@
 # 更新履歴（内部用）
 
-## Ver.0.8.1 2026-12-14（未公開）
+## Ver.0.8.1 2026-12-14（公開済み）
+- 公開：2026-12-14（JST）、deploy.bat と同じ手順（build → test → vercel deploy --prod）。Deployment ID `dpl_Cpi8xGo86R84LDjs86A2odG4S2dy`、https://bakuretsu-shogi.vercel.app/ 。公開版の index.html・i18n.js・i18n-*.js（7言語）・app.js・rival.js・release.js がローカルとバイト一致。中国語・ドイツ語で画面と解説文が訳されることを本番で確認
 - 中国語・韓国語・ベトナム語・フランス語・スペイン語・ドイツ語の辞書を全項目訳した（948項目＋2。これまでは各言語11〜14%だけ訳があり、残りは英語）。訳の正本は tools/i18n/full_<lang>.json（日本語 → 訳）。npm run i18n（tools/i18n/build_full.js）で www/js/i18n-<lang>.js を作る
 - 詰将棋の解説文のひな形・駒の名前・つなぎ語を各言語に（i18n.js の TPL / PEL / AND）。韓国語は駒名のあとの助詞（을/를・과/와）を自動で合わせる。フランス語・スペイン語・ドイツ語は冠詞つき
 - 中国語で訳文の漢字がもう一度訳されて崩れる（「金将将」）のを防止。フランス語の「:」「!」前の空白を残す。数字とアクセント文字の間に空白
