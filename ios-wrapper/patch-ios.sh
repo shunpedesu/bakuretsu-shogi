@@ -18,6 +18,10 @@ $B -c "Add :UISupportedInterfaceOrientations array" "$P"
 $B -c "Add :UISupportedInterfaceOrientations:0 string UIInterfaceOrientationPortrait" "$P"
 sed -i '' -E "s/platform :ios, '[0-9.]+'/platform :ios, '15.0'/" ios/App/Podfile
 sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]+;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
-# iPhone 専用（iPad 用のスクリーンショットと審査を不要にする）
-sed -i '' -E 's/TARGETED_DEVICE_FAMILY = "?[0-9,]+"?;/TARGETED_DEVICE_FAMILY = 1;/g' ios/App/App.xcodeproj/project.pbxproj
+# iPhone と iPad の両方（iPad でも拡大表示でなく全画面で動かす）
+sed -i '' -E 's/TARGETED_DEVICE_FAMILY = "?[0-9,]+"?;/TARGETED_DEVICE_FAMILY = "1,2";/g' ios/App/App.xcodeproj/project.pbxproj
+$B -c "Delete :UISupportedInterfaceOrientations~ipad" "$P" 2>/dev/null || true
+$B -c "Add :UISupportedInterfaceOrientations~ipad array" "$P"
+$B -c "Add :UISupportedInterfaceOrientations~ipad:0 string UIInterfaceOrientationPortrait" "$P"
+$B -c "Add :UISupportedInterfaceOrientations~ipad:1 string UIInterfaceOrientationPortraitUpsideDown" "$P"
 echo "patched (version ${VER})"
