@@ -1,6 +1,7 @@
 # 更新履歴（内部用）
 
-## Ver.0.8.0 2026-12-14（未公開）
+## Ver.0.8.0 2026-12-14（公開済み）
+- 公開：2026-12-14（JST）、deploy.bat と同じ手順（build → test → vercel deploy --prod）。Deployment ID `dpl_9TEXKufreM8sNom8DxsfQgaN7YV1`、https://bakuretsu-shogi.vercel.app/ 。公開版の index.html・app.js・rival.js・app.css・release.js がローカルとバイト一致
 - REACTION CHESS / REVERSI との比較レビュー（`QUALITY_REVIEW.md`）にもとづく改善
 - AI対局の相手を「駒の精ライバル」に：級ごとの駒の精が一手ごとにしゃべり、表情・余裕バッジが変わる（`www/js/rival.js`、9体×15場面）
 - 対局前に「今日の相手」カード、終局画面にライバルの最後のひとこと・通算成績・リベンジ・結果シェア
