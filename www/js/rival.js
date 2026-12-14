@@ -170,10 +170,74 @@
     behind: ['I won\'t give up yet!', 'Still fighting!'], win: ['I won! Good game!', 'Victory! Let\'s play again!'],
     lose: ['I lose… you were great!', 'You got me! Well played!'], undo: ['Take-back? Sure!'], hint: ['Using a hint? Smart!']
   };
+  /* ほかの言語のセリフ（ない言語・きっかけは英語） */
+  const LN = {
+    zh: {
+      start: ['好好下一盘吧！', '准备好了吗？我来了！'], idle: ['嗯，轮到你了。', '慢慢想吧。'],
+      hit: ['哇，好棋！', '喂！这步真不错！'], ouch: ['好痛！别吃那个！', '不要啊，被吃了！'],
+      checked: ['将军？！等等等等！', '呀，我的王！'], promo: ['升变了？！好帅……', '变强了？！太狡猾了！'],
+      smug: ['嘿嘿，被我找到破绽了！', '谢谢你送的礼！'], take: ['这个我收下了！', '吃到了！'],
+      check: ['将军！', '将军！你怎么应对？'], ahead: ['我状态正好！', '局势对我有利！'],
+      behind: ['我还不会放弃！', '还能战斗！'], win: ['我赢了！好局！', '胜利！再来一局吧！'],
+      lose: ['我输了……你好厉害！', '被你打败了！下得漂亮！'], undo: ['悔棋？好吧！'], hint: ['用提示？聪明！']
+    },
+    ko: {
+      start: ['좋은 대국 해요!', '준비됐어? 간다!'], idle: ['음, 네 차례야.', '천천히 생각해.'],
+      hit: ['우와, 좋은 수!', '야! 방금 거 좋았어!'], ouch: ['아야! 그건 안 돼!', '안 돼, 잡혔다!'],
+      checked: ['장군?! 잠깐, 잠깐!', '꺅, 내 왕이!'], promo: ['승격했어?! 멋지다…', '파워업?! 반칙이야!'],
+      smug: ['헤헤, 빈틈 발견!', '선물 고마워!'], take: ['이건 내가 가질게!', '잡았다!'],
+      check: ['장군!', '장군! 어떻게 받을래?'], ahead: ['흐름 탔다!', '분위기 좋아!'],
+      behind: ['아직 포기 안 해!', '아직 싸울 수 있어!'], win: ['내가 이겼다! 좋은 대국이었어!', '승리! 한 판 더 하자!'],
+      lose: ['졌다… 너 대단해!', '당했다! 잘 뒀어!'], undo: ['무르기? 좋아!'], hint: ['힌트 쓰는 거야? 똑똑하네!']
+    },
+    vi: {
+      start: ['Cùng chơi một ván hay nhé!', 'Sẵn sàng chưa? Tới đây!'], idle: ['Hừm, tới lượt bạn.', 'Cứ từ từ.'],
+      hit: ['Oa, nước hay!', 'Này! Nước vừa rồi hay đó!'], ouch: ['Ui da! Đừng ăn quân đó!', 'Không, bị ăn rồi!'],
+      checked: ['Chiếu?! Khoan, khoan!', 'Á, Vua của mình!'], promo: ['Phong rồi?! Ngầu quá…', 'Mạnh lên rồi?! Không công bằng!'],
+      smug: ['Hehe, mình thấy sơ hở rồi!', 'Cảm ơn món quà nhé!'], take: ['Cái này mình lấy!', 'Ăn được rồi!'],
+      check: ['Chiếu!', 'Chiếu! Bạn đỡ sao đây?'], ahead: ['Mình đang vào phong độ!', 'Thế cờ có lợi cho mình!'],
+      behind: ['Mình chưa bỏ cuộc đâu!', 'Vẫn chiến tiếp!'], win: ['Mình thắng! Ván hay lắm!', 'Chiến thắng! Chơi tiếp nhé!'],
+      lose: ['Mình thua… bạn giỏi thật!', 'Bạn thắng rồi! Đánh hay lắm!'], undo: ['Đi lại à? Được thôi!'], hint: ['Dùng gợi ý à? Khôn đấy!']
+    },
+    fr: {
+      start: ['Faisons une belle partie !', 'Prêt ? J\'arrive !'], idle: ['Hmm, à toi.', 'Prends ton temps.'],
+      hit: ['Waouh, joli coup !', 'Hé ! C\'était bien joué !'], ouch: ['Aïe ! Pas cette pièce !', 'Nooon, tu l\'as prise !'],
+      checked: ['Échec ?! Attends, attends !', 'Ah, mon Roi !'], promo: ['Promu ?! Trop classe…', 'Un bonus de puissance ?! Pas juste !'],
+      smug: ['Hé hé, j\'ai vu une faille !', 'Merci pour le cadeau !'], take: ['Je prends ça !', 'Attrapé !'],
+      check: ['Échec !', 'Échec ! Que vas-tu répondre ?'], ahead: ['Je suis lancé !', 'Ça tourne en ma faveur !'],
+      behind: ['Je n\'abandonne pas encore !', 'Je me bats toujours !'], win: ['J\'ai gagné ! Belle partie !', 'Victoire ! On en refait une ?'],
+      lose: ['J\'ai perdu… tu as été génial !', 'Tu m\'as eu ! Bien joué !'], undo: ['Reprendre ? D\'accord !'], hint: ['Un indice ? Malin !']
+    },
+    es: {
+      start: ['¡Juguemos una buena partida!', '¿Listo? ¡Allá voy!'], idle: ['Mmm, te toca.', 'Tómate tu tiempo.'],
+      hit: ['¡Uau, buena jugada!', '¡Eh! ¡Esa estuvo bien!'], ouch: ['¡Ay! ¡Esa pieza no!', '¡Nooo, me la has comido!'],
+      checked: ['¿¡Jaque!? ¡Espera, espera!', '¡Ay, mi Rey!'], promo: ['¿¡Promovió!? Qué guay…', '¿¡Más poder!? ¡No es justo!'],
+      smug: ['¡Je, vi un hueco!', '¡Gracias por el regalo!'], take: ['¡Me lo quedo!', '¡Capturado!'],
+      check: ['¡Jaque!', '¡Jaque! ¿Cómo respondes?'], ahead: ['¡Estoy en racha!', '¡Esto va a mi favor!'],
+      behind: ['¡Aún no me rindo!', '¡Sigo luchando!'], win: ['¡Gané! ¡Buena partida!', '¡Victoria! ¡Juguemos otra!'],
+      lose: ['Perdí… ¡has estado genial!', '¡Me ganaste! ¡Bien jugado!'], undo: ['¿Deshacer? ¡Claro!'], hint: ['¿Una pista? ¡Listo!']
+    },
+    de: {
+      start: ['Auf eine gute Partie!', 'Bereit? Ich komme!'], idle: ['Hmm, du bist dran.', 'Lass dir Zeit.'],
+      hit: ['Wow, guter Zug!', 'Hey! Der war gut!'], ouch: ['Autsch! Nicht diese Figur!', 'Neiiin, du hast sie geschlagen!'],
+      checked: ['Schach?! Warte, warte!', 'Iiih, mein König!'], promo: ['Umgewandelt?! So cool…', 'Ein Power-up?! Unfair!'],
+      smug: ['Hehe, ich hab eine Lücke gesehen!', 'Danke für das Geschenk!'], take: ['Das nehme ich!', 'Erwischt!'],
+      check: ['Schach!', 'Schach! Was antwortest du?'], ahead: ['Ich bin in Fahrt!', 'Es läuft für mich!'],
+      behind: ['Ich gebe noch nicht auf!', 'Ich kämpfe weiter!'], win: ['Gewonnen! Gute Partie!', 'Sieg! Noch eine Runde!'],
+      lose: ['Verloren… du warst toll!', 'Erwischt! Gut gespielt!'], undo: ['Zurücknehmen? Klar!'], hint: ['Ein Tipp? Clever!']
+    }
+  };
+  /* 形勢バッジ（ドヤ顔・余裕・互角・焦り・大ピンチ） */
+  const MOOD = {
+    en: ['Smug', 'Relaxed', 'Even', 'Nervous', 'Panic'], zh: ['得意', '从容', '势均力敌', '着急', '大危机'],
+    ko: ['의기양양', '여유', '호각', '초조', '대위기'], vi: ['Đắc ý', 'Thong dong', 'Cân bằng', 'Lo lắng', 'Nguy to'],
+    fr: ['Fier', 'Serein', 'Égalité', 'Inquiet', 'Panique'], es: ['Chulo', 'Tranquilo', 'Igualado', 'Nervioso', 'Pánico'],
+    de: ['Stolz', 'Gelassen', 'Ausgeglichen', 'Nervös', 'Panik']
+  };
   const ja = () => !window.I18N || I18N.lang === 'ja';
   let key = 1, used = new Set(), last = '', tmr = 0;
   const $ = s => document.querySelector(s);
-  function lines(tr) { return ja() ? ((L[key] || L[1])[tr] || (L[1][tr]) || []) : (EN[tr] || []); }
+  function lines(tr) { return ja() ? ((L[key] || L[1])[tr] || (L[1][tr]) || []) : ((LN[I18N.lang] || {})[tr] || EN[tr] || []); }
   function pick(tr) {
     const ls = lines(tr); if (!ls.length) return '';
     const fresh = ls.filter(s => !used.has(s) && s !== last), pool = fresh.length ? fresh : ls.filter(s => s !== last);
@@ -202,8 +266,8 @@
   function mood(cp) {
     const m = $('#oppMood'); if (!m) return;
     const v = cp == null ? 0 : -cp; /* 相手から見た値 */
-    const t = v > 800 ? ['ドヤ顔', 'up', 'Smug'] : v > 250 ? ['余裕', 'up', 'Relaxed'] : v < -800 ? ['大ピンチ', 'dn', 'Panic'] : v < -250 ? ['焦り', 'dn', 'Nervous'] : ['互角', '', 'Even'];
-    m.setAttribute('data-noi18n', ''); m.textContent = ja() ? t[0] : t[2]; m.dataset.t = t[1];
+    const t = v > 800 ? ['ドヤ顔', 'up', 0] : v > 250 ? ['余裕', 'up', 1] : v < -800 ? ['大ピンチ', 'dn', 4] : v < -250 ? ['焦り', 'dn', 3] : ['互角', '', 2];
+    m.setAttribute('data-noi18n', ''); m.textContent = ja() ? t[0] : (MOOD[I18N.lang] || MOOD.en)[t[2]]; m.dataset.t = t[1];
   }
   function setup(level) {
     key = BY_LEVEL[Math.max(0, Math.min(15, level))]; used = new Set(); last = '';

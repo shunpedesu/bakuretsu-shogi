@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # 多言語辞書 www/js/i18n-*.js を作る。
 #   python tools/i18n/build_dict.py
+# このあと必ず npm run i18n（tools/i18n/build_full.js）を実行し、full_<lang>.json の全訳を重ねる。
+# これを忘れると6言語が英語まじりに戻る。
 import json, os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)

@@ -3,7 +3,29 @@
   'use strict';
   const S = Shogi, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   /* 新しく足した表示は、辞書の断片つなぎに頼らず英語を直接持つ（日本語以外は英語） */
-  const tl = (ja, en) => (window.I18N && I18N.lang !== 'ja' ? en : ja);
+  /* 日本語／ほかの言語の出し分け。m に言語ごとの訳があれば使い、なければ英語。
+     h=true なら訳文を data-noi18n で包み、ページ翻訳に二重に訳されないようにする */
+  const lg = () => (window.I18N ? I18N.lang : 'ja');
+  const q = s => (lg() === 'ja' ? '「' + s + '」' : '“' + s + '”');
+  const tl = (ja, en, m, h) => { const l = lg(); if (l === 'ja') return ja; const s = (m && m[l]) || en; return h ? '<span data-noi18n>' + s + '</span>' : s; };
+  /* 結果シェアの文（英語・日本語以外）。win は true／false／null */
+  function shareL10n(win, lvl, n, rate, hc) {
+    const r = RANKS[lvl], k = r.replace('級', ''), dan = r === '初段';
+    const rk = {
+      zh: hc ? '让子' : dan ? '初段' : k + '级', ko: hc ? '접바둑' : dan ? '초단' : k + '급',
+      vi: hc ? 'chấp quân' : dan ? '1 dan' : k + ' kyu', fr: hc ? 'à handicap' : dan ? '1 dan' : k + ' kyu',
+      es: hc ? 'con hándicap' : dan ? '1 dan' : k + ' kyu', de: hc ? 'mit Vorgabe' : dan ? '1. Dan' : k + '. Kyu'
+    };
+    const pick = (a, b, c) => (win ? a : win === false ? b : c);
+    return {
+      zh: pick('我在爆裂将棋中赢了' + rk.zh + '的棋子精灵！', '我在爆裂将棋中输给了' + rk.zh + '的棋子精灵…下次一定！', '我在爆裂将棋中和' + rk.zh + '的棋子精灵下成了和棋') + ' ' + n + '手，好棋率' + rate + '%',
+      ko: '폭렬 쇼기에서 ' + rk.ko + ' 말 정령' + pick('을 이겼다!', '에게 졌다… 다음엔 꼭!', '과 비겼다') + ' ' + n + '수, 좋은 수 비율 ' + rate + '%',
+      vi: pick('Mình đã thắng ', 'Mình đã thua ', 'Mình đã hòa với ') + 'Tinh linh quân ' + rk.vi + ' trong Bakuretsu Shogi! ' + n + ' nước, ' + rate + '% nước hay',
+      fr: pick("J'ai battu", "J'ai perdu contre", "J'ai fait nulle contre") + ' un Esprit des pièces ' + rk.fr + ' dans Bakuretsu Shogi ! ' + n + ' coups, ' + rate + ' % de bons coups',
+      es: pick('¡Le gané a', '¡Perdí contra', '¡Empaté con') + ' un Espíritu de las piezas ' + rk.es + ' en Bakuretsu Shogi! ' + n + ' jugadas, ' + rate + ' % de buenas jugadas',
+      de: pick('Ich habe einen Figurengeist (' + rk.de + ') in Bakuretsu Shogi besiegt!', 'Ich habe gegen einen Figurengeist (' + rk.de + ') in Bakuretsu Shogi verloren!', 'Remis gegen einen Figurengeist (' + rk.de + ') in Bakuretsu Shogi!') + ' ' + n + ' Züge, ' + rate + ' % gute Züge'
+    };
+  }
   const RANKS = ['15級', '14級', '13級', '12級', '11級', '10級', '9級', '8級', '7級', '6級', '5級', '4級', '3級', '2級', '1級', '初段'];
   const PNAME = { 1: '歩', 2: '香', 3: '桂', 4: '銀', 5: '金', 6: '角', 7: '飛車', 8: '王', 9: 'と金', 13: '馬', 14: '龍' };
   const PTIP = {
@@ -1028,7 +1050,7 @@
     const vs = save.games.filter(x => x.lv === lv && (H ? x.hc === H.id : !x.hc)), w = vs.filter(x => x.win).length, l = vs.filter(x => x.win === false).length;
     const face = Chars.has(ri.key) ? Chars.art(ri.key, 0).outerHTML : Art.spirit(lv);
     Rival.setup(lv); const hello = Rival.pick('start');
-    box.innerHTML = '<div class="av rv-face">' + face + '</div><div class="rvc-b"><small>' + tl('今日の相手', 'TODAY\'S RIVAL') + '</small><b>' + ri.name + (ri.moji ? '<i>' + ri.moji + '</i>' : '') + '</b><p>' + ri.seikaku + '</p><div class="rvc-say"' + (window.I18N && I18N.lang !== 'ja' ? ' data-noi18n' : '') + '>「' + hello + '」</div><span class="rvc-rec">' + (vs.length ? tl('これまで ' + w + '勝' + l + '敗', 'Record: ' + w + 'W ' + l + 'L') : tl('はじめての対戦', 'First match')) + '</span></div>';
+    box.innerHTML = '<div class="av rv-face">' + face + '</div><div class="rvc-b"><small>' + tl('今日の相手', 'TODAY\'S RIVAL', { zh: '今日对手', ko: '오늘의 상대', vi: 'ĐỐI THỦ HÔM NAY', fr: 'RIVAL DU JOUR', es: 'RIVAL DE HOY', de: 'HEUTIGER RIVALE' }, 1) + '</small><b>' + ri.name + (ri.moji ? '<i>' + ri.moji + '</i>' : '') + '</b><p>' + ri.seikaku + '</p><div class="rvc-say"' + (window.I18N && I18N.lang !== 'ja' ? ' data-noi18n' : '') + '>' + q(hello) + '</div><span class="rvc-rec">' + (vs.length ? tl('これまで ' + w + '勝' + l + '敗', 'Record: ' + w + 'W ' + l + 'L', { zh: '战绩 ' + w + '胜' + l + '负', ko: '전적 ' + w + '승 ' + l + '패', vi: 'Thành tích: ' + w + ' thắng ' + l + ' thua', fr: 'Bilan : ' + w + 'V ' + l + 'D', es: 'Balance: ' + w + 'V ' + l + 'D', de: 'Bilanz: ' + w + 'S ' + l + 'N' }, 1) : tl('はじめての対戦', 'First match', { zh: '第一次对战', ko: '첫 대결', vi: 'Trận đầu tiên', fr: 'Premier match', es: 'Primer combate', de: 'Erstes Duell' }, 1)) + '</span></div>';
   }
   function setupUI() {
     topUI(); const el = $('#levelList'); el.innerHTML = '';
@@ -1234,8 +1256,8 @@
     const vs = save.games.filter(x => x.lv === lvl && !x.hc === !R.o.hc), vw = vs.filter(x => x.win).length, vl = vs.filter(x => x.win === false).length;
     const myName = R.o.hc ? ri.name + '（上手・' + ((HC.find(x => x.id === R.o.hc) || {}).name || '') + '）' : ri.name + '（' + RANKS[lvl] + '）';
     G.shareText = tl((win ? '爆裂将棋で' + myName + 'に勝った！' : win === false ? '爆裂将棋で' + myName + 'に負けた…次こそ！' : '爆裂将棋で' + myName + 'と引き分け') + ' ' + R.hist.length + '手・好手率' + rate + '%',
-      (win ? 'I beat ' : win === false ? 'I lost to ' : 'I drew with ') + 'a ' + (R.o.hc ? 'handicap' : RANKS[lvl].replace('級', ' kyu').replace('初段', '1 dan')) + ' Piece Spirit in Bakuretsu Shogi! ' + R.hist.length + ' moves, ' + rate + '% good moves');
-    const endP = modal('<div class="endface ' + (win ? 'lose' : win === false ? 'win' : '') + '">' + face + '</div>' + (line ? '<div class="endsay"><b>' + ri.name + '</b><span' + (window.I18N && I18N.lang !== 'ja' ? ' data-noi18n' : '') + '>「' + line + '」</span></div>' : '') + '<h3>' + head + '</h3><p>' + R.hist.length + '手　好手率 <b>' + rate + '%</b><br>最善手 ' + cnt('best') + '・好手 ' + cnt('good') + '・悪手 ' + cnt('bad') + '</p><p class="endrec">' + tl(ri.name + 'との対戦成績　<b>' + vw + '勝' + vl + '敗</b>', 'Record vs this rival: <b>' + vw + 'W ' + vl + 'L</b>') + '</p>' + (win && !R.o.boss && !R.o.hc && lvl > save.rank ? '<p style="font-size:13px">' + RANKS[lvl] + 'の駒の精に勝った！ ただ、ここでは級は変わらんぞ。<br>級は「初段への道」の昇級戦で上がる。もう強いと思ったら、設定の<b>実力判定テスト</b>で先の級へ進めるぞ。</p>' : '') + (win === false && (save.loss[lk] || 0) >= 2 ? '<p style="font-size:13px">次の対局では、駒の精が少しだけ手加減してくれるかも。</p>' : '') + '<div class="row2"><button class="cta" data-v="review">振り返る</button><button class="ghostbtn" data-v="again">' + (win === false ? tl('リベンジ！', 'Rematch!') : 'もう一局') + '</button><button class="ghostbtn" data-v="home">' + (R.o.boss ? '道にもどる' : 'ホームへ') + '</button></div><button class="sharebtn" id="mShare" type="button">' + tl('結果をシェア', 'Share result') + '</button>');
+      (win ? 'I beat ' : win === false ? 'I lost to ' : 'I drew with ') + 'a ' + (R.o.hc ? 'handicap' : RANKS[lvl].replace('級', ' kyu').replace('初段', '1 dan')) + ' Piece Spirit in Bakuretsu Shogi! ' + R.hist.length + ' moves, ' + rate + '% good moves', shareL10n(win, lvl, R.hist.length, rate, !!R.o.hc));
+    const endP = modal('<div class="endface ' + (win ? 'lose' : win === false ? 'win' : '') + '">' + face + '</div>' + (line ? '<div class="endsay"><b>' + ri.name + '</b><span' + (window.I18N && I18N.lang !== 'ja' ? ' data-noi18n' : '') + '>' + q(line) + '</span></div>' : '') + '<h3>' + head + '</h3><p>' + R.hist.length + '手　好手率 <b>' + rate + '%</b><br>最善手 ' + cnt('best') + '・好手 ' + cnt('good') + '・悪手 ' + cnt('bad') + '</p><p class="endrec">' + tl(ri.name + 'との対戦成績　<b>' + vw + '勝' + vl + '敗</b>', 'Record vs this rival: <b>' + vw + 'W ' + vl + 'L</b>', { zh: '与这位对手的战绩 <b>' + vw + '胜' + vl + '负</b>', ko: '이 상대와의 전적 <b>' + vw + '승 ' + vl + '패</b>', vi: 'Thành tích với đối thủ này: <b>' + vw + ' thắng ' + vl + ' thua</b>', fr: 'Bilan contre ce rival : <b>' + vw + 'V ' + vl + 'D</b>', es: 'Balance contra este rival: <b>' + vw + 'V ' + vl + 'D</b>', de: 'Bilanz gegen diesen Rivalen: <b>' + vw + 'S ' + vl + 'N</b>' }, 1) + '</p>' + (win && !R.o.boss && !R.o.hc && lvl > save.rank ? '<p style="font-size:13px">' + RANKS[lvl] + 'の駒の精に勝った！ ただ、ここでは級は変わらんぞ。<br>級は「初段への道」の昇級戦で上がる。もう強いと思ったら、設定の<b>実力判定テスト</b>で先の級へ進めるぞ。</p>' : '') + (win === false && (save.loss[lk] || 0) >= 2 ? '<p style="font-size:13px">次の対局では、駒の精が少しだけ手加減してくれるかも。</p>' : '') + '<div class="row2"><button class="cta" data-v="review">振り返る</button><button class="ghostbtn" data-v="again">' + (win === false ? tl('リベンジ！', 'Rematch!', { zh: '复仇！', ko: '리벤지!', vi: 'Phục thù!', fr: 'Revanche !', es: '¡Revancha!', de: 'Revanche!' }, 1) : 'もう一局') + '</button><button class="ghostbtn" data-v="home">' + (R.o.boss ? '道にもどる' : 'ホームへ') + '</button></div><button class="sharebtn" id="mShare" type="button">' + tl('結果をシェア', 'Share result', { zh: '分享结果', ko: '결과 공유', vi: 'Chia sẻ kết quả', fr: 'Partager le résultat', es: 'Compartir resultado', de: 'Ergebnis teilen' }, 1) + '</button>');
     const sb = $('#mShare'); if (sb) sb.onclick = e => { e.stopPropagation(); shareResult(G.shareText); };
     const v = await endP;
     if (rankUp) await rankUpShow();
@@ -1245,11 +1267,11 @@
   }
   /* 結果のシェア：端末の共有シート。使えなければ X の投稿画面 */
   async function shareResult(text) {
-    const url = 'https://bakuretsu-shogi.vercel.app/', tx = text + tl(' #爆裂将棋', ' #BakuretsuShogi');
+    const url = 'https://bakuretsu-shogi.vercel.app/', tx = text + tl(' #爆裂将棋', ' #BakuretsuShogi', { zh: ' #爆裂将棋' });
     FX.sfx('tap');
     try { if (navigator.share) { await navigator.share({ text: tx, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     const w = window.open('https://x.com/intent/post?text=' + encodeURIComponent(tx) + '&url=' + encodeURIComponent(url), '_blank', 'noopener');
-    if (!w) { try { await navigator.clipboard.writeText(tx + ' ' + url); toast(tl('結果をコピーしました', 'Result copied')); } catch (e) { } }
+    if (!w) { try { await navigator.clipboard.writeText(tx + ' ' + url); toast(tl('結果をコピーしました', 'Result copied', { zh: '已复制结果', ko: '결과를 복사했어요', vi: 'Đã sao chép kết quả', fr: 'Résultat copié', es: 'Resultado copiado', de: 'Ergebnis kopiert' })); } catch (e) { } }
   }
   async function rankUpShow() {
     FX.confetti(140); FX.sfx('rankup'); FX.stamp('昇級！', 90, -6, 1400);
