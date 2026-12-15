@@ -3,6 +3,7 @@
 ## Ver.0.8.2 2026-12-16（公開済み）
 - 公開：2026-12-16（JST）、deploy.bat と同じ手順（build → test → vercel deploy --prod）。Deployment ID `dpl_B27vThuuRxCunkvUaqTXyRZ2kYnJ`。本番の /about に App Store の URL が入っていることを確認
 - iOS 版 0.7.1 が App Store 審査を通過。紹介ページ（about.html）の App Store ボタンに https://apps.apple.com/jp/app/id6841912013 を設定（「準備中」→「配信中」、iPhone・PC では App Store を先頭に表示）
+- App Store 用スクリーンショットを最新の画面（和紙デザイン）で6枚に撮り直し（store/ios_6.9_1〜6.png、6枚目は月額プラン）。iOS 0.8.2 として説明文に月額プラン（ムキムキ500円・カンペキ700円、自動更新・解約方法）を追記
 - App Store Connect の配信国が未設定だったため、中国本土を除く174の国と地域を設定（反映は最大24時間）
 
 ## Ver.0.8.1 2026-12-14（公開済み）
