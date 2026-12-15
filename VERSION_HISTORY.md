@@ -1,5 +1,10 @@
 # 更新履歴（内部用）
 
+## Ver.0.8.2 2026-12-16（公開済み）
+- 公開：2026-12-16（JST）、deploy.bat と同じ手順（build → test → vercel deploy --prod）。Deployment ID `dpl_B27vThuuRxCunkvUaqTXyRZ2kYnJ`。本番の /about に App Store の URL が入っていることを確認
+- iOS 版 0.7.1 が App Store 審査を通過。紹介ページ（about.html）の App Store ボタンに https://apps.apple.com/jp/app/id6841912013 を設定（「準備中」→「配信中」、iPhone・PC では App Store を先頭に表示）
+- App Store Connect の配信国が未設定だったため、中国本土を除く174の国と地域を設定（反映は最大24時間）
+
 ## Ver.0.8.1 2026-12-14（公開済み）
 - 公開：2026-12-14（JST）、deploy.bat と同じ手順（build → test → vercel deploy --prod）。Deployment ID `dpl_Cpi8xGo86R84LDjs86A2odG4S2dy`、https://bakuretsu-shogi.vercel.app/ 。公開版の index.html・i18n.js・i18n-*.js（7言語）・app.js・rival.js・release.js がローカルとバイト一致。中国語・ドイツ語で画面と解説文が訳されることを本番で確認
 - 中国語・韓国語・ベトナム語・フランス語・スペイン語・ドイツ語の辞書を全項目訳した（948項目＋2。これまでは各言語11〜14%だけ訳があり、残りは英語）。訳の正本は tools/i18n/full_<lang>.json（日本語 → 訳）。npm run i18n（tools/i18n/build_full.js）で www/js/i18n-<lang>.js を作る
